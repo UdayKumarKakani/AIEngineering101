@@ -1,0 +1,200 @@
+{"text": "I need to see the payment options, can you help me?", "intent": "check_payment_methods"}
+{"text": "modifu details on {{Account Type}} account", "intent": "edit_account"}
+{"text": "I do not know what I need to do to sign up to the newsletter", "intent": "newsletter_subscription"}
+{"text": "show me the fucking current status of order {{Order Number}}", "intent": "track_order"}
+{"text": "I am calling to get my bill #37777", "intent": "get_invoice"}
+{"text": "wanna see bill #37777", "intent": "check_invoice"}
+{"text": "ineed assistance receiving ur company newsletter", "intent": "newsletter_subscription"}
+{"text": "can I place an order from {{Delivery City}}?", "intent": "delivery_options"}
+{"text": "i want assistance checking how soon can i expect the item", "intent": "delivery_period"}
+{"text": "need assistance trying to edit my address", "intent": "change_shipping_address"}
+{"text": "can ya help me see what payment methods are accepted", "intent": "check_payment_methods"}
+{"text": "where can i lodge a claim against ur company", "intent": "complaint"}
+{"text": "editing details on {{Account Type}} account", "intent": "edit_account"}
+{"text": "how do i check what delivery methods are available", "intent": "delivery_options"}
+{"text": "I have got to check your payment methods, I need assistance", "intent": "check_payment_methods"}
+{"text": "wanna check the status of order {{Order Number}} could uelp me", "intent": "track_order"}
+{"text": "where to unsubscribe from the fucking corporate newsletter", "intent": "newsletter_subscription"}
+{"text": "I want to lodge a consumer reclamation against your business", "intent": "complaint"}
+{"text": "I have got to speak to a person", "intent": "contact_human_agent"}
+{"text": "i dont know how to receive a refund of my money", "intent": "get_refund"}
+{"text": "I need assistance checking the status of the restitution", "intent": "track_refund"}
+{"text": "where do i see the cancellation penalties", "intent": "check_cancellation_fee"}
+{"text": "I want to know about signing up to your company newsletter", "intent": "newsletter_subscription"}
+{"text": "help seeing your refund policy", "intent": "check_refund_policy"}
+{"text": "can you help me switching a fucking item of order {{Order Number}}?", "intent": "change_order"}
+{"text": "editing personal information", "intent": "edit_account"}
+{"text": "i have paid {{Currency Symbol}}{{Refund Amount}} for an order help me to obtain a refund", "intent": "get_refund"}
+{"text": "want assistance to talk with a live agent", "intent": "contact_human_agent"}
+{"text": "assistance to file a reclamation against your business", "intent": "complaint"}
+{"text": "is there a section to leave a comment for a product?", "intent": "review"}
+{"text": "where to see the ETA of the purchase {{Order Number}}?", "intent": "track_order"}
+{"text": "can you help me to retrieve my account pwd?", "intent": "recover_password"}
+{"text": "what do i need to do to chat with somebody", "intent": "contact_human_agent"}
+{"text": "I have an error trying to modify my address", "intent": "change_shipping_address"}
+{"text": "how do i see thne goddamn invoices from {{Person Name}}", "intent": "check_invoice"}
+{"text": "is it possible to open a {{Account Type}} account for my fiance?", "intent": "create_account"}
+{"text": "information about the deletion of a {{Account Type}} account", "intent": "delete_account"}
+{"text": "can uhelp me setting up my new shipping address", "intent": "set_up_shipping_address"}
+{"text": "I have got to earn a few of your product", "intent": "place_order"}
+{"text": "I want to use the standard profile, how can I do it?", "intent": "switch_account"}
+{"text": "I don't know how I could edit my bloody account", "intent": "edit_account"}
+{"text": "I can't edit order {{Order Number}}", "intent": "change_order"}
+{"text": "report a goddamn problem with payment", "intent": "payment_issue"}
+{"text": "help me seeing what hours customer service available is", "intent": "contact_customer_service"}
+{"text": "help notifying of problems with payment", "intent": "payment_issue"}
+{"text": "I do not want this item, I try to cancel order {{Order Number}}", "intent": "cancel_order"}
+{"text": "wanna see the allowed payment methods", "intent": "check_payment_methods"}
+{"text": "I have made a mistake, help me change purchase {{Order Number}}", "intent": "change_order"}
+{"text": "want assistance to check the status of the rebate", "intent": "track_refund"}
+{"text": "i want help seeing what payment methods uaccept", "intent": "check_payment_methods"}
+{"text": "i need help checking what payment options are accepted", "intent": "check_payment_methods"}
+{"text": "I need help to find invoice #12588", "intent": "check_invoice"}
+{"text": "do uhave an e-mnail to send feedback about a service", "intent": "review"}
+{"text": "I do not know how to speak to somebody", "intent": "contact_human_agent"}
+{"text": "checking invoices from 9 months ago", "intent": "check_invoice"}
+{"text": "can I reset the PIN of my user profile?", "intent": "recover_password"}
+{"text": "I want to see how soon can I expect my item", "intent": "delivery_period"}
+{"text": "contact person", "intent": "contact_human_agent"}
+{"text": "I have to see what delivery options you offer, help me", "intent": "delivery_options"}
+{"text": "I havve to sign up to the newsletter, I need assistance", "intent": "newsletter_subscription"}
+{"text": "help me checking how long it takes for the article to arrive", "intent": "delivery_period"}
+{"text": "where to list the accepted payment options", "intent": "check_payment_methods"}
+{"text": "how can i modify my shipping address", "intent": "change_shipping_address"}
+{"text": "I want help to check order {{Order Number}} current status", "intent": "track_order"}
+{"text": "i have got to ceck ur money back guarantee i need help", "intent": "check_refund_policy"}
+{"text": "assistance informing of an error with onlinepayment", "intent": "payment_issue"}
+{"text": "I have got to see your payment modalities, will you help me?", "intent": "check_payment_methods"}
+{"text": "I want information about opening platinum accounts", "intent": "create_account"}
+{"text": "assistance restoring the access key of my profile", "intent": "recover_password"}
+{"text": "i want assistance to see the compensation current status", "intent": "track_refund"}
+{"text": "how do i do  a purchase", "intent": "place_order"}
+{"text": "I want assistance contacting an agent", "intent": "contact_human_agent"}
+{"text": "checking early exit fee", "intent": "check_cancellation_fee"}
+{"text": "I have got to acquire several items, I need help", "intent": "place_order"}
+{"text": "I need help checking how long rdimbursements take", "intent": "check_refund_policy"}
+{"text": "I have got to demand fucking reimbursements", "intent": "get_refund"}
+{"text": "want help to file a consumer claim against your organization", "intent": "complaint"}
+{"text": "I do not know how I could send my feedback for a product", "intent": "review"}
+{"text": "i want help to use the {{Account Type}} profile", "intent": "switch_account"}
+{"text": "tell me more about updating the delivery address", "intent": "change_shipping_address"}
+{"text": "i want help tol subscribe to ur newsletter", "intent": "newsletter_subscription"}
+{"text": "I want help to see the termination penalty", "intent": "check_cancellation_fee"}
+{"text": "pfoblem with {{Account Category}} account terminations", "intent": "delete_account"}
+{"text": "my experience with uwas too bad help to file a reclqmation", "intent": "complaint"}
+{"text": "i need help to cancel a freemium account", "intent": "delete_account"}
+{"text": "what do I have to do to buy several damn articles?", "intent": "place_order"}
+{"text": "I have got to see the ETA of purchase {{Order Number}}", "intent": "track_order"}
+{"text": "i try to talk with a person", "intent": "contact_human_agent"}
+{"text": "how can I buy some products?", "intent": "place_order"}
+{"text": "I want to report an error with payment", "intent": "payment_issue"}
+{"text": "can you help me to change to the {{Account Category}} account?", "intent": "switch_account"}
+{"text": "where doI send feedback about your company?", "intent": "review"}
+{"text": "can yoj help me to make a complaint against your company?", "intent": "complaint"}
+{"text": "I want to see the early exit penalty, how can I do it?", "intent": "check_cancellation_fee"}
+{"text": "need to open a {{Account Type}} account", "intent": "create_account"}
+{"text": "assistance with canceling oreder {{Order Number}}", "intent": "cancel_order"}
+{"text": "I want assistance to reset the PIN of my  profile", "intent": "recover_password"}
+{"text": "help to make a complaint against your business", "intent": "complaint"}
+{"text": "i have got to see how soon can i expect my delivery", "intent": "delivery_period"}
+{"text": "Ihave to receive the newsletter", "intent": "newsletter_subscription"}
+{"text": "have a questoon about creating user profiles", "intent": "registration_problems"}
+{"text": "I don't know what I have to do to see my compensation status", "intent": "track_refund"}
+{"text": "removing {{Account Type}} acconut", "intent": "delete_account"}
+{"text": "need assistance notifying of an issue with sign-up", "intent": "registration_problems"}
+{"text": "where do I notify of an error with signup?", "intent": "registration_problems"}
+{"text": "i have got to locate my bill #00108 how can i do it", "intent": "check_invoice"}
+{"text": "need help with switching a product of order {{Order Number}}", "intent": "change_order"}
+{"text": "i cant make a transfer report troubles with online payment", "intent": "payment_issue"}
+{"text": "I do not know what to do to download my invoice #12588", "intent": "get_invoice"}
+{"text": "I need assistance using the {{Account Category}} preofile", "intent": "switch_account"}
+{"text": "I try to submit some feedback about your company", "intent": "review"}
+{"text": "I want to download the invoice from {{Person Name}}, help me", "intent": "get_invoice"}
+{"text": "could you help me to submit my feedback for your products?", "intent": "review"}
+{"text": "shipping to {{Delivery Country}}", "intent": "delivery_options"}
+{"text": "I do not know what to do to see the compensation status", "intent": "track_refund"}
+{"text": "I need help to notify of an error with payments", "intent": "payment_issue"}
+{"text": "i do not know what to do to send feedback about ur products", "intent": "review"}
+{"text": "can ya help me to see ur allowed payment methods", "intent": "check_payment_methods"}
+{"text": "want assistance seeing the fucking ETA of order {{Order Number}}", "intent": "track_order"}
+{"text": "i have a trouble updating my addrses", "intent": "change_shipping_address"}
+{"text": "I need help to retrieev my user PIN", "intent": "recover_password"}
+{"text": "could i order feom {{Delivery City}}", "intent": "delivery_options"}
+{"text": "updating pro account", "intent": "edit_account"}
+{"text": "need helpto check your payment modalities", "intent": "check_payment_methods"}
+{"text": "could I retrieve the password of my user account?", "intent": "recover_password"}
+{"text": "help me to file a claim", "intent": "complaint"}
+{"text": "I am calling to check what delivery methods are available", "intent": "delivery_options"}
+{"text": "assistance with canceling order {{Order Number}}", "intent": "cancel_order"}
+{"text": "can you help me make a reclamation against your company?", "intent": "complaint"}
+{"text": "find invoice #12588", "intent": "check_invoice"}
+{"text": "wanna  check my goddamn invoices from {{Person Name}}", "intent": "check_invoice"}
+{"text": "cancel {{Account Type}} account", "intent": "delete_account"}
+{"text": "can I download the bill from {{Person Name}} ?", "intent": "get_invoice"}
+{"text": "what do i need to do to look for my bill #37777", "intent": "check_invoice"}
+{"text": "help me write a review about a product", "intent": "review"}
+{"text": "could you show me in which cases can I ask for a refund?", "intent": "check_refund_policy"}
+{"text": "want help checking in wht situations can i request refunds", "intent": "check_refund_policy"}
+{"text": "open a platinum acount for my dad", "intent": "create_account"}
+{"text": "I paid {{Currency Symbol}}{{Refund Amount}} for this purchase, I have to get a damn refund", "intent": "get_refund"}
+{"text": "where do I set up the new delivery address?", "intent": "set_up_shipping_address"}
+{"text": "need assistance speaking to a human agent", "intent": "contact_human_agent"}
+{"text": "can you help me restore my fucking profile password?", "intent": "recover_password"}
+{"text": "I have got to talk with customer support, I need help", "intent": "contact_customer_service"}
+{"text": "how to see the allowed payment modalities?", "intent": "check_payment_methods"}
+{"text": "need assistance to inofrm of issues with a sign-up", "intent": "registration_problems"}
+{"text": "I do not know how to restore my account PIN code", "intent": "recover_password"}
+{"text": "I do not know how I can see the methods for shipping", "intent": "delivery_options"}
+{"text": "help me check ur available payment modalities", "intent": "check_payment_methods"}
+{"text": "need to correct the bloody details included on my account", "intent": "edit_account"}
+{"text": "I have to download the invoice from {{Person Name}}, help me", "intent": "get_invoice"}
+{"text": "can you help me to check the methods for shipping?", "intent": "delivery_options"}
+{"text": "i do not know what to do to open a {{Account Category}} account", "intent": "create_account"}
+{"text": "I want help seeing how soon can I expect my goddamn order", "intent": "delivery_period"}
+{"text": "how can i tfack purchase {{Order Number}}", "intent": "track_order"}
+{"text": "how could i notify of an error with online payment", "intent": "payment_issue"}
+{"text": "wanna chevk the invoices from 8 years ago how could i do it", "intent": "check_invoice"}
+{"text": "I have got to see how long refunds take, help me", "intent": "check_refund_policy"}
+{"text": "I have to submit a secondary delivery address", "intent": "set_up_shipping_address"}
+{"text": "I have got to leave an opinion for your company", "intent": "review"}
+{"text": "can you help me purchasing some articles?", "intent": "place_order"}
+{"text": "i  dont know how to switch to the {{Account Category}} account", "intent": "switch_account"}
+{"text": "checking bill #12588", "intent": "check_invoice"}
+{"text": "I am trying to recover my user profile PIN", "intent": "recover_password"}
+{"text": "can you help me checking purchase {{Order Number}} status?", "intent": "track_order"}
+{"text": "help me making a consumer complaint against ur business", "intent": "complaint"}
+{"text": "I have to check the payment methods, how can I do it?", "intent": "check_payment_methods"}
+{"text": "want help to order a few of your article", "intent": "place_order"}
+{"text": "i have to enter  a different shipping address", "intent": "set_up_shipping_address"}
+{"text": "where can I check the withdrawal charge?", "intent": "check_cancellation_fee"}
+{"text": "I would like to retrieve the goddamn PIN code of my profile", "intent": "recover_password"}
+{"text": "help me add some damn items to order {{Order Number}}", "intent": "change_order"}
+{"text": "i have to check in which cases can i ask for a refund", "intent": "check_refund_policy"}
+{"text": "open gold account", "intent": "create_account"}
+{"text": "assistance to check the early exit penalty", "intent": "check_cancellation_fee"}
+{"text": "I have got to see what hours I can reach customer service", "intent": "contact_customer_service"}
+{"text": "want assistace seeing my bill #12588", "intent": "check_invoice"}
+{"text": "I have to check what delivery methods I can choose, help me", "intent": "delivery_options"}
+{"text": "how do i locate my goddamn invoicesfrom {{Person Name}}", "intent": "check_invoice"}
+{"text": "support setting another shipping address up", "intent": "set_up_shipping_address"}
+{"text": "i have got to locate order {{Order Number}}", "intent": "track_order"}
+{"text": "can uhelp me to talk to an assistat", "intent": "contact_human_agent"}
+{"text": "need assistance seeing the termination charge", "intent": "check_cancellation_fee"}
+{"text": "help me seeing what hours I can call customer service", "intent": "contact_customer_service"}
+{"text": "can ushow me ur allowed payment options", "intent": "check_payment_methods"}
+{"text": "how can I speak to customer support?", "intent": "contact_customer_service"}
+{"text": "how do I call customer assistance?", "intent": "contact_customer_service"}
+{"text": "i dont know what i need to do to check the withdrawal fees", "intent": "check_cancellation_fee"}
+{"text": "how can i take a quick look at invoice #85632", "intent": "check_invoice"}
+{"text": "can I inform of issues with signup?", "intent": "registration_problems"}
+{"text": "I do not knowhow to receive compensations of my money", "intent": "get_refund"}
+{"text": "where do i check the early termination charge", "intent": "check_cancellation_fee"}
+{"text": "seeing bill #12588", "intent": "check_invoice"}
+{"text": "i dont know how to recover the key of my user", "intent": "recover_password"}
+{"text": "how could I speak to an agent?", "intent": "contact_human_agent"}
+{"text": "assistance filing a consumer reclamation against ur business", "intent": "complaint"}
+{"text": "I have errors setting up my new delivery address", "intent": "set_up_shipping_address"}
+{"text": "I need help to list the accepted payment options", "intent": "check_payment_methods"}
+{"text": "help seeing purchase {{Order Number}} current status", "intent": "track_order"}
+{"text": "I need help getting my goddamn invoice from {{Person Name}}", "intent": "get_invoice"}
+{"text": "how to recover my bloody access key?", "intent": "recover_password"}

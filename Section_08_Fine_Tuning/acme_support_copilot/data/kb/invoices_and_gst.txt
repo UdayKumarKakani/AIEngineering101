@@ -1,0 +1,7 @@
+INVOICES AND GST
+Last updated: 2 June 2026
+
+Every order has a GST invoice. Download it from My Orders, then Invoice, once the order is delivered.
+
+Business purchases: add your GSTIN in Account, then Business details, BEFORE placing the order so it is printed
+on the invoice. The GSTIN cannot be added or changed after the invoice has been generated.

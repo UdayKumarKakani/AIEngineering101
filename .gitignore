@@ -1,0 +1,44 @@
+# ---- Secrets: NEVER commit API keys ----------------------------------------
+.env
+**/.env
+.env.*
+!.env.example
+
+# ---- Python / environment ---------------------------------------------------
+.venv/
+# a local venv inside the Section 3 capstone
+**/notesapi/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---- OS / editor ------------------------------------------------------------
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+**/.claude/settings.local.json
+
+# ---- Local databases & vector stores ---------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+# ...except the knowledge base's product catalogue, which is course data
+!**/data/kb/*.db
+**/chroma_data/
+**/index/
+
+# ---- Models & large artifacts -----------------------------------------------
+models/
+*.gguf
+*.safetensors
+*.bin
+wandb/
+
+# ---- Generated while working through notebooks ------------------------------
+**/tdd_lab/

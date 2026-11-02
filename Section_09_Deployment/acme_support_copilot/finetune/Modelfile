@@ -1,0 +1,20 @@
+# Ollama recipe for the fine-tuned intent model (Section 8).
+#   ollama create acme-intent -f finetune/Modelfile        (run from the project folder; needs the .gguf below)
+#   ollama run acme-intent "I was charged twice, I want my money back"
+FROM ../models/acme-intent-q8_0.gguf
+
+# The prompt format MUST match training exactly: Qwen 3 chat template with thinking switched off.
+TEMPLATE """<|im_start|>system
+{{ .System }}<|im_end|>
+<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+SYSTEM """Classify the customer message. Reply with the intent label only."""
+PARAMETER temperature 0
+PARAMETER num_predict 12
+PARAMETER stop "<|im_end|>"

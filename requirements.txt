@@ -1,0 +1,84 @@
+# =============================================================================
+# AI Engineering — ONE requirements file for the whole course
+# Every notebook, script and project in this repo uses this single environment.
+# Install once at the beginning:   uv pip install -r requirements.txt
+# =============================================================================
+
+# ---- Core: keys, AI providers, data validation ------------------------------
+python-dotenv          # loads .env into environment variables
+together               # Together AI SDK (our main AI provider)
+openai                 # OpenAI-compatible client (works with Together, Groq, Ollama too)
+anthropic              # Claude (demo / optional)
+groq                   # Groq (optional free-tier provider)
+ollama                 # local open-weight models
+pydantic
+pydantic-settings
+httpx
+tenacity               # retries with backoff
+
+# ---- Notebooks & everyday data work -----------------------------------------
+jupyter
+ipykernel
+ipywidgets
+numpy
+pandas
+matplotlib
+rich                   # pretty terminal output in .py scripts
+
+# ---- Backend & databases (Sections 2-3, then the Acme Support Copilot) -------
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic                # database migrations (Section 3)
+python-multipart
+requests
+email-validator        # pydantic's EmailStr
+python-jose[cryptography]   # JWT tokens (Section 2)
+bcrypt                 # password hashing (Section 2)
+slowapi                # rate limiting (Section 2)
+
+# ---- Code quality & testing --------------------------------------------------
+pytest
+ruff
+
+# ---- LLM internals: tokens, embeddings, open models -------------------------
+tiktoken
+transformers
+torch
+sentence-transformers
+huggingface_hub
+
+# ---- RAG: loaders, chunking, vector search, evaluation ----------------------
+chromadb
+langchain-core
+langchain-text-splitters
+langchain-openai
+langchain-together
+pypdf
+pymupdf
+python-docx
+trafilatura
+beautifulsoup4
+rank-bm25
+ragas                  # RAG evaluation (0.4+: ragas.metrics.collections)
+langchain-community<0.4.2   # ragas 0.4 imports a module removed in 0.4.2
+cohere
+streamlit
+
+# ---- Agents: graphs, tools, MCP, tracing, background jobs -------------------
+langgraph
+langgraph-checkpoint-sqlite
+mcp[cli]
+langfuse
+celery
+redis
+ddgs                   # DuckDuckGo web search
+tavily-python
+
+# ---- Fine-tuning (heavy training runs on Colab, but code runs locally too) --
+datasets
+peft
+trl
+accelerate
+wandb
+scikit-learn

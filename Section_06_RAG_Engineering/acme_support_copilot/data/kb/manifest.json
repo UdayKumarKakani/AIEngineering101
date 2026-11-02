@@ -1,0 +1,128 @@
+{
+ "returns_policy_2026.pdf": {
+  "title": "Returns and Refunds Policy",
+  "category": "returns",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-04-01"
+ },
+ "returns_policy_2024.pdf": {
+  "title": "Returns Policy (2024)",
+  "category": "returns",
+  "audience": "customer",
+  "status": "superseded",
+  "updated_at": "2024-01-10"
+ },
+ "warranty_card_scanned.pdf": {
+  "title": "Pressure Cooker Warranty Card",
+  "category": "warranty",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2019-06-01"
+ },
+ "shipping_and_delivery.docx": {
+  "title": "Shipping and Delivery",
+  "category": "shipping",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-02-15"
+ },
+ "festive_sale_terms_2026.docx": {
+  "title": "Diwali Festive Sale 2026 Terms",
+  "category": "orders",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-10-01"
+ },
+ "payment_methods.html": {
+  "title": "Payment Methods",
+  "category": "payments",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-03-01"
+ },
+ "faq_orders.html": {
+  "title": "Orders FAQ",
+  "category": "orders",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-05-10"
+ },
+ "faq_account.html": {
+  "title": "Account FAQ",
+  "category": "account",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-01-20"
+ },
+ "faq_products.html": {
+  "title": "Product FAQ",
+  "category": "products",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-08-05"
+ },
+ "warranty.txt": {
+  "title": "Warranty Guide",
+  "category": "warranty",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2025-09-01"
+ },
+ "damaged_or_wrong_item.txt": {
+  "title": "Damaged or Wrong Item",
+  "category": "returns",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-03-12"
+ },
+ "invoices_and_gst.txt": {
+  "title": "Invoices and GST",
+  "category": "payments",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-06-02"
+ },
+ "privacy_and_data.txt": {
+  "title": "Privacy and Your Data",
+  "category": "account",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-07-01"
+ },
+ "acme_care_plus.md": {
+  "title": "Acme Care Plus",
+  "category": "membership",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-04-01"
+ },
+ "gift_cards_and_wallet.md": {
+  "title": "Gift Cards and Acme Wallet",
+  "category": "payments",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-05-15"
+ },
+ "internal_refund_approval_sop.md": {
+  "title": "Refund Approval SOP",
+  "category": "returns",
+  "audience": "internal",
+  "status": "current",
+  "updated_at": "2026-04-01"
+ },
+ "internal_escalation_rules.md": {
+  "title": "Escalation Rules",
+  "category": "support",
+  "audience": "internal",
+  "status": "current",
+  "updated_at": "2026-06-10"
+ },
+ "product_catalogue.db": {
+  "title": "Product Catalogue",
+  "category": "products",
+  "audience": "customer",
+  "status": "current",
+  "updated_at": "2026-09-01"
+ }
+}

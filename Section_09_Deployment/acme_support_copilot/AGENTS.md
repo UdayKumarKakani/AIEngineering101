@@ -1,0 +1,15 @@
+# Agent instructions
+- Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite
+- Use the repo-root virtual environment (`../../.venv`); never `pip install` anything new without asking
+- Before finishing: run `ruff check .` and `pytest -q`; both must pass
+- Add a test for every behaviour change
+- Never edit data/seed.json
+- Never read .env or print secrets
+- All LLM calls go through app/llm.py (model IDs live in its MODELS dict); never hard-code model names elsewhere
+- Tests must use tests/fake_llm.py — never call a real AI provider from tests
+- RAG settings live in app/rag/settings.py; never edit data/kb/ by hand (regenerate with scripts/make_kb.py)
+- RAG tests use the `rag_env` fixture (fake embedder, in-memory Chroma) — never download models in tests
+- Agent tools get `customer_id` from graph state (InjectedState), never from model arguments; data-changing tools call interrupt() first
+- Agent tests use the `agent` fixture (scripted fake chat model) — never call a real model from tests
+- The fine-tuned model's prompt (app/intent_model.SYSTEM_PROMPT) must match finetune/data.py and finetune/Modelfile; never commit models/ or .gguf files
+- Settings come from app/config.py (environment variables); keep requirements.prod.txt pinned and free of PyTorch

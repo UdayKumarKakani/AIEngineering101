@@ -1,0 +1,26 @@
+# Never copy secrets, local state or big files into the image
+.env
+.env.*
+.git
+.github
+.claude
+.venv
+venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+*.sqlite*
+acme.db
+chroma_data/
+models/
+tests/
+eval/
+docs/
+specs/
+scripts/
+finetune/
+mcp_servers/
+data/attachments/
+data/finetune/
+*.ipynb
+*.md

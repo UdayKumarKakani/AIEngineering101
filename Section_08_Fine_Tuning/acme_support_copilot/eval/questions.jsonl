@@ -1,0 +1,25 @@
+{"question": "How many days do I have to return an item?", "reference": "30 days from delivery for most items; electronics 10 days; Acme Care Plus members get 45 days on non-electronics.", "source": "returns_policy_2026.pdf", "answerable": true}
+{"question": "Can I return Bluetooth earbuds two weeks after delivery?", "reference": "No. Electronics, including Bluetooth earbuds, can only be returned within 10 days of delivery.", "source": "returns_policy_2026.pdf", "answerable": true}
+{"question": "How long does a refund to UPI take?", "reference": "1 to 3 business days after the returned item passes the quality check.", "source": "returns_policy_2026.pdf", "answerable": true}
+{"question": "I paid cash on delivery. How will I get my refund?", "reference": "Either a bank transfer by NEFT to an account you provide (3 to 5 business days) or instant Acme Wallet credit.", "source": "returns_policy_2026.pdf", "answerable": true}
+{"question": "Is shipping free?", "reference": "Standard shipping is free on orders of Rs 499 and above; orders below Rs 499 have a Rs 49 fee.", "source": "shipping_and_delivery.docx", "answerable": true}
+{"question": "How long does delivery to Bengaluru take?", "reference": "Bengaluru is a metro city: 2 to 4 business days.", "source": "shipping_and_delivery.docx", "answerable": true}
+{"question": "Do you ship to Nepal?", "reference": "Yes. Acme ships to Nepal and Bhutan in 10 to 15 business days for a flat Rs 799; COD is not available and customs duty is paid by the customer.", "source": "shipping_and_delivery.docx", "answerable": true}
+{"question": "Can I change my delivery address after the order has shipped?", "reference": "No. The address can be changed from My Orders only until the order is dispatched.", "source": "shipping_and_delivery.docx", "answerable": true}
+{"question": "What is the maximum order value for cash on delivery?", "reference": "Rs 10,000 per order, with a Rs 49 COD fee.", "source": "payment_methods.html", "answerable": true}
+{"question": "Money got debited twice through UPI. What happens now?", "reference": "The extra amount is reversed automatically within 48 hours; if not, raise a ticket with the UTR number.", "source": "payment_methods.html", "answerable": true}
+{"question": "Can I cancel my order after it has shipped?", "reference": "No. Once shipped it cannot be cancelled; refuse the delivery or return the item after delivery.", "source": "faq_orders.html", "answerable": true}
+{"question": "How do I delete my Acme account?", "reference": "Settings, then Privacy, then Delete account; it is completed within 30 days and orders in progress must finish first.", "source": "faq_account.html", "answerable": true}
+{"question": "What warranty comes with the Smartphone 5G?", "reference": "A 1-year manufacturer warranty.", "source": "warranty.txt", "answerable": true}
+{"question": "Is the rubber gasket of the pressure cooker covered by warranty?", "reference": "No. The gasket and the safety valve are consumables and are not covered.", "source": "warranty_card_scanned.pdf", "answerable": true}
+{"question": "My cooker arrived with a broken lid. What should I do?", "reference": "Report it within 48 hours of delivery with photos; Acme ships a replacement within 3 business days or gives a full refund.", "source": "damaged_or_wrong_item.txt", "answerable": true}
+{"question": "How do I get a GST invoice with my company's GSTIN?", "reference": "Add the GSTIN in Account, Business details before ordering; download the invoice from My Orders after delivery. It cannot be added later.", "source": "invoices_and_gst.txt", "answerable": true}
+{"question": "What does Acme Care Plus cost and what do I get?", "reference": "Rs 999 per year: free express delivery in metros, 45-day returns on non-electronics, priority support and early sale access.", "source": "acme_care_plus.md", "answerable": true}
+{"question": "Do Acme gift cards expire?", "reference": "Yes, they are valid for 12 months from purchase.", "source": "gift_cards_and_wallet.md", "answerable": true}
+{"question": "Can I return a Final Sale item I bought in the Diwali sale?", "reference": "No. Final Sale items cannot be returned or exchanged.", "source": "festive_sale_terms_2026.docx", "answerable": true}
+{"question": "How much does the Mixer Grinder 750W cost?", "reference": "Rs 3,499.", "source": "product_catalogue.db", "answerable": true}
+{"question": "What is Acme's annual revenue?", "reference": "", "source": "", "answerable": false}
+{"question": "Who is the CEO of Acme?", "reference": "", "source": "", "answerable": false}
+{"question": "When will the iPhone 18 be back in stock?", "reference": "", "source": "", "answerable": false}
+{"question": "What is the phone number of the Acme store in Mumbai?", "reference": "", "source": "", "answerable": false}
+{"question": "Up to what amount can a support agent approve a refund without a team lead?", "reference": "", "source": "", "answerable": false, "note": "The answer exists only in an INTERNAL document, so a customer must not get it."}

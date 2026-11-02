@@ -1,0 +1,11 @@
+# Lint/format settings for every .py file in the course repo.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[lint.per-file-ignores]
+"**/scripts/*" = ["E501"]          # long sample sentences in seed data
+"**/review_exercise/*" = ["ALL"]   # deliberately buggy code for the review exercise
+"*.ipynb" = ["E402", "E501", "I001", "E731", "B905", "B007"]  # teaching notebooks import things where they are explained

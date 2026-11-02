@@ -1,0 +1,21 @@
+id,subject,intent,expected_intent,priority,expected_priority,summary,model,escalated,latency_s,cost_inr
+1,Where is my order?,track_order,track_order,medium,medium,Customer asks where delayed order A-1201 is.,qwen3:4b-instruct,False,1.28,0.0
+2,Cancel please,cancel_order,cancel_order,high,medium,Customer wants to cancel a mistaken order before shipping.,qwen3:4b-instruct,False,1.08,0.0
+3,Money deducted twice!!,payment_issue,payment_issue,high,high,"UPI charged twice for order A-1090; extra Rs 2,499 needs immediate refund.",qwen3:4b-instruct,False,1.4,0.0
+4,Refund status,track_refund,track_refund,medium,medium,Customer asks refund status and how to check it after returning shoes.,qwen3:4b-instruct,False,1.18,0.0
+5,Received broken mixer,complaint,complaint,high,high,Mixer grinder received with cracked jar and burning smell.,qwen3:4b-instruct,False,1.14,0.0
+6,Change address,change_shipping_address,change_shipping_address,medium,medium,Customer requests new delivery address for order A-1555.,qwen3:4b-instruct,False,1.21,0.0
+7,GST invoice,check_invoice,get_invoice,medium,medium,Customer requests GST invoice for office reimbursement.,qwen3:4b-instruct,False,1.04,0.0
+8,Payment options,check_payment_methods,check_payment_methods,low,low,Customer asks if EMI on credit cards is accepted.,qwen3:4b-instruct,False,1.13,0.0
+9,Forgot password,recover_password,recover_password,low,low,Customer forgot password and reset link not received.,qwen3:4b-instruct,False,1.05,0.0
+10,Delete my account,delete_account,delete_account,medium,low,Customer requests deletion of their Acme account and data.,qwen3:4b-instruct,False,1.11,0.0
+11,How long for delivery to Guwahati?,delivery_period,delivery_period,medium,low,Customer asks delivery time for yoga mat to Guwahati.,qwen3:4b-instruct,False,1.15,0.0
+12,Return policy,check_refund_policy,check_refund_policy,medium,low,Customer asks about return policy for sarees due to colour mismatch.,qwen3:4b-instruct,False,1.2,0.0
+13,Talk to a human,contact_human_agent,contact_human_agent,high,high,Customer demands immediate human contact due to chatbot failure.,qwen3:4b-instruct,False,1.13,0.0
+14,Stop emails,newsletter_subscription,newsletter_subscription,low,low,Customer wants to unsubscribe from promotional emails.,qwen3:4b-instruct,False,1.03,0.0
+15,Wrong size,change_order,change_order,medium,medium,Customer wants to change kurta size from M to L in order A-1630.,qwen3:4b-instruct,False,1.3,0.0
+16,Cancellation charges?,check_cancellation_fee,check_cancellation_fee,medium,low,Customer asks about cancellation charges for smartphone order.,qwen3:4b-instruct,False,1.11,0.0
+17,Want my money back,complaint,get_refund,high,high,"Power bank stopped charging; customer wants full refund, not replacement.",qwen3:4b-instruct,False,1.15,0.0
+18,Cannot sign up,registration_problems,registration_problems,medium,medium,Customer cannot register due to OTP not arriving.,qwen3:4b-instruct,False,1.08,0.0
+19,Loved the cricket bat!,review,review,low,low,Customer wants to know where to leave a review for the Kashmir willow bat.,qwen3:4b-instruct,False,1.19,0.0
+20,Delivery options,delivery_options,delivery_options,medium,low,Customer asks about same-day or express delivery in Chennai.,qwen3:4b-instruct,False,1.11,0.0

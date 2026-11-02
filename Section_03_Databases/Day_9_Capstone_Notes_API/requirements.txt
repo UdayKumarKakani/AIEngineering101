@@ -1,0 +1,11 @@
+# This project uses the course environment (requirements.txt at the repo root).
+# These are the libraries it needs, for running it on its own:
+fastapi
+uvicorn[standard]
+pydantic[email]
+python-jose[cryptography]
+bcrypt
+python-multipart
+slowapi
+sqlalchemy
+httpx

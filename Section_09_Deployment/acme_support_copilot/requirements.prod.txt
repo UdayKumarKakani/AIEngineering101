@@ -1,0 +1,23 @@
+# What the API and the worker need at RUNTIME — nothing else. Pinned, so every build is identical.
+# No PyTorch: embeddings come from an API (EMBEDDINGS_BACKEND=api) and the re-ranker is off (USE_RERANKER=false).
+# Update deliberately: bump a version, run the tests, build, deploy.
+fastapi==0.143.1
+uvicorn[standard]==0.54.0
+pydantic==2.14.2
+pydantic-settings==2.16.2
+python-dotenv==1.2.4
+python-multipart==0.0.32
+sqlalchemy==2.1.6
+httpx==0.28.1
+openai==3.3.0
+anthropic==1.14.0
+tiktoken==0.14.0
+chromadb==1.5.9
+rank-bm25==0.2.2
+langchain-core==1.7.3
+langchain-openai==1.7.3
+langgraph==1.2.19
+langgraph-checkpoint-sqlite==3.1.2
+celery==5.6.3
+redis==8.1.0
+langfuse==5.0.1
