@@ -1,30 +1,46 @@
-# Build the Acme Support Copilot backend with GitHub Copilot
+# Build the Acme Support Copilot with Claude Code and GitHub Copilot
 
-You will build the backend that the rest of the course grows on: customers, orders and support
-tickets for **Acme**, a fictional Indian online store. GitHub Copilot (Agent mode) writes the code;
-you review every diff, run the tests, and decide when a phase is done.
+You will build the web app that the rest of the course grows on: a **FastAPI** backend over a
+**SQLite** database (customers, orders and support tickets) and a **Streamlit** support desk on top,
+for **Acme**, a fictional Indian online store. Claude Code and GitHub Copilot write the code; you
+review every diff, run the tests, and decide when a phase is done.
+
+```
+Streamlit (ui/, :8501) ──HTTP──► FastAPI (app/, :8000) ──SQLAlchemy──► SQLite (acme.db)
+```
 
 ## Before you start
 
-1. VS Code with the **GitHub Copilot** and **GitHub Copilot Chat** extensions, signed in.
-2. Course environment activated: `source .venv/bin/activate` (Python 3.12, FastAPI, SQLAlchemy 2,
-   Pydantic v2, pytest, ruff are already in `requirements.txt`).
-3. Make an empty folder and open it in VS Code: `my_acme_support_copilot/`.
-4. Copy two files from the course repo into it — **do not let Copilot write these**, everyone must
+1. **Copilot:** VS Code with the **GitHub Copilot** and **GitHub Copilot Chat** extensions, signed in.
+   Open Copilot Chat (`Ctrl+Alt+I` / `Cmd+Ctrl+I`) and switch the mode dropdown to **Agent**.
+2. **Claude Code:** installed and signed in (`claude` in a terminal; or the Claude Code extension in VS Code).
+3. Course environment activated: `source .venv/bin/activate` (Python 3.12, FastAPI, SQLAlchemy 2,
+   Pydantic v2, Streamlit, httpx, pytest, ruff are already in `requirements.txt`).
+4. Make an empty folder, `git init` it, and open it in VS Code: `my_acme_support_copilot/`.
+5. Copy two files from the course repo into it — **do not let an AI tool write these**, everyone must
    have identical data:
    - `Section_04_AI_Coding_Tools/acme_support_copilot/scripts/generate_seed.py` → `scripts/generate_seed.py`
    - `Section_04_AI_Coding_Tools/acme_support_copilot/data/seed.json` → `data/seed.json`
-5. Open Copilot Chat (`Ctrl+Alt+I` / `Cmd+Ctrl+I`), switch the mode dropdown to **Agent**, and pick
-   the strongest model you have.
 
 ## How to use these prompts
 
 - Paste **Phase 0** first. It saves the full spec into the repo so every later prompt can point at
-  it with `#file:` — Copilot forgets chat history, it does not forget files.
-- Then paste **one phase at a time**. After each phase: read the diff, click *Keep* only for changes
-  you understand, run `pytest -q` and `ruff check .` yourself, and commit.
-- If a phase goes wrong, tell Copilot what failed (paste the error) rather than starting over.
-- Start a **new chat** for each phase to keep the context small.
+  it — the tools forget chat history, they do not forget files.
+- Then paste **one phase at a time**. After each phase: read the diff, accept only changes you
+  understand, run `pytest -q` and `ruff check .` yourself, and commit.
+- If a phase goes wrong, tell the tool what failed (paste the error) rather than starting over.
+- Start a **new chat** (Copilot) or `/clear` (Claude Code) for each phase to keep the context small.
+- Each phase says which tool to use, so you practise both. Every prompt works in either tool — only
+  the way you point at a file differs:
+
+| | GitHub Copilot (agent mode) | Claude Code |
+|---|---|---|
+| Point at a file | `#file:specs/acme_backend_spec.md` | `@specs/acme_backend_spec.md` |
+| Plan before coding | Ask: *"Plan first, don't edit yet"* (or use the **Plan** agent) | **Shift+Tab** to plan mode |
+| Accept a change | **Keep** / **Undo** on each diff | **Accept** / **Reject**, or auto-accept edits |
+| Project rules file | `.github/copilot-instructions.md` | `CLAUDE.md` |
+
+The prompts below are written for Copilot (`#file:`). In Claude Code, replace `#file:` with `@`.
 
 ---
 
@@ -34,13 +50,14 @@ Paste this whole block:
 
 ````text
 You are helping me build "Acme Support Copilot", a FastAPI backend for the customer-support team of
-Acme, a fictional Indian online store. Do NOT write application code yet. In this step, create
-exactly two files with the content below, then stop and list what you created.
+Acme, a fictional Indian online store: a FastAPI + SQLite API with a Streamlit UI. Do NOT write application code yet. In this step, create
+exactly three files with the content below, then stop and list what you created.
 
 FILE 1: .github/copilot-instructions.md
 
 # Copilot instructions — Acme Support Copilot
-- Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (typed `Mapped[...]` style), SQLite, pytest, ruff
+- Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (typed `Mapped[...]` style), SQLite, Streamlit, httpx, pytest, ruff
+- Backend in app/; Streamlit UI in ui/. The UI calls the API only through ui/api_client.py — never imports app/, never opens acme.db
 - The full spec lives in specs/acme_backend_spec.md — follow it exactly; ask me if it is unclear
 - Every new endpoint needs a Pydantic model in app/schemas.py and tests in tests/
 - Routes take the database as `db: DbSession` (from app/db.py); list endpoints use `paginate()`
@@ -50,15 +67,20 @@ FILE 1: .github/copilot-instructions.md
 - Run `ruff check .`, `ruff format .` and `pytest -q` before you say you are finished
 - Keep code small and readable: short module docstrings, comments only where the "why" is not obvious
 
-FILE 2: specs/acme_backend_spec.md
+FILE 2: CLAUDE.md
+Same content as FILE 1, with the heading "# Project: Acme Support Copilot". (Claude Code reads
+CLAUDE.md; Copilot reads .github/copilot-instructions.md. Keep the two identical.)
+
+FILE 3: specs/acme_backend_spec.md
 
 # Acme Support Copilot — backend spec
 
 ## 1. Who uses it and why
 Acme sells kurtas, sarees, pressure cookers, smartphones, cricket bats, JEE workbooks and more across
 India. Prices are in rupees (₹). Customers pay by UPI, Card, Cash on Delivery, Net Banking or Wallet,
-and contact support by email, chat, WhatsApp or phone. Support agents use this API to look up
-customers and orders, move orders through their lifecycle, and work the ticket queue. Later in the
+and contact support by email, chat, WhatsApp or phone. Support agents use a Streamlit screen (the
+"Acme Support Desk") backed by this API to look up customers and orders, move orders through their
+lifecycle, and work the ticket queue. Later in the
 course an AI copilot will call these same endpoints, so the contract must be exact and predictable.
 
 ## 2. Business use cases (each must be possible through the API)
@@ -191,7 +213,10 @@ app/api/customers.py router prefix /customers, tag customers
 app/api/orders.py    router prefix /orders, tag orders
 app/api/tickets.py   router prefix /tickets, tag tickets
 tests/conftest.py    fixtures (below)
-tests/test_health.py, test_customers.py, test_orders.py, test_order_search.py, test_tickets.py
+tests/test_health.py, test_customers.py, test_orders.py, test_order_search.py, test_tickets.py, test_ui.py
+ui/__init__.py
+ui/api_client.py     AcmeClient — every HTTP call the UI makes (section 8)
+ui/streamlit_app.py  the Acme Support Desk (section 8)
 data/seed.json, scripts/generate_seed.py   (provided — never edit)
 README.md
 
@@ -207,12 +232,54 @@ README.md
 
 ## 7. Definition of done
 `uvicorn app.main:app --reload` starts, http://127.0.0.1:8000/docs shows all 12 endpoints grouped by
-tag, `pytest -q` passes (aim for 30+ tests), `ruff check .` is clean.
+tag, `streamlit run ui/streamlit_app.py` works against it, `pytest -q` passes (aim for 40+ tests),
+`ruff check .` is clean.
+
+## 8. Streamlit UI — the Acme Support Desk
+Architecture: Streamlit (ui/, port 8501) → HTTP → FastAPI (app/, port 8000) → SQLite. The API address
+comes from env var ACME_API_URL, default http://127.0.0.1:8000. The UI owns NO business rules: it
+calls the API and shows the API's answer, including its error messages.
+
+### ui/api_client.py
+- `AcmeClient(http: httpx.Client | None = None)` — defaults to `httpx.Client(base_url=API_URL, timeout=10)`.
+  Tests pass FastAPI's TestClient (which is an httpx.Client) so no server is needed.
+- One method per endpoint: health, list_customers, get_customer, customer_orders, search_orders,
+  get_order, update_order_status, list_tickets, get_ticket, create_ticket, update_ticket_status.
+  Filters that are None or "" are NOT sent (so "All" in a dropdown means no filter).
+- `ticket_counts() -> dict[str, int]` — total per ticket status, using page_size=1 and reading `total`.
+- Error responses raise `ApiError(status_code, detail)`. For 422, join FastAPI's list into one readable
+  string like "subject: String should have at least 3 characters". Non-JSON error bodies must not crash.
+- `NEXT_ORDER_STATUS` dict (placed→shipped→delivered→returned→refunded) so the UI offers only the
+  one move the API allows.
+
+### ui/streamlit_app.py — sidebar navigation, four pages
+| Page | Shows | Actions |
+|---|---|---|
+| Dashboard | st.metric per ticket status; table of the 10 newest open high-priority tickets | — |
+| Customers | city filter + paginated table; customer details by id with their orders | — |
+| Orders | filters: status, customer id, date from/to; paginated table; order details by id | one button "Move to <next status>" (none for refunded) |
+| Tickets | tabs: Queue (status/priority/customer filters, paginated), Ticket details, Raise a ticket (st.form) | change status (hidden for closed tickets); create ticket |
+
+UI rules:
+- Every API call goes through one helper that catches ApiError → st.error("<code> — <detail>") and
+  httpx connection errors → st.error("Cannot reach the API at <url>. Start it with uvicorn ...") + st.stop().
+- After a successful change, rerun the page so it shows fresh data, and keep the success message
+  across the rerun (store it in st.session_state, show it at the top, then remove it).
+- Pagination: a page number input; show "<total> result(s)".
+- Don't use deprecated Streamlit arguments (e.g. use_container_width).
+
+### UI tests (tests/test_ui.py)
+- AcmeClient against the app via the `client` fixture: ticket_counts match the seed, empty filters are
+  not sent, 404 carries "Order not found", 422 detail names the field, close a ticket then reopen → 409.
+- `streamlit.testing.v1.AppTest` runs ui/streamlit_app.py with ACME_API_URL pointing at a closed port:
+  no exception, and the page shows "Cannot reach the API".
 ````
 
 ---
 
 ## Phase 1 — Database, models and seed loading
+
+**Use: Claude Code, in plan mode first.**
 
 ```text
 Read #file:specs/acme_backend_spec.md and #file:.github/copilot-instructions.md.
@@ -233,6 +300,8 @@ Run ruff and pytest, fix any failures, and finish with a short summary of the ta
 
 ## Phase 2 — Schemas, pagination and customers
 
+**Use: Claude Code.**
+
 ```text
 Read #file:specs/acme_backend_spec.md.
 
@@ -250,6 +319,8 @@ Run ruff and pytest; fix until green.
 ---
 
 ## Phase 3 — Orders and the order lifecycle
+
+**Use: Claude Code.**
 
 ```text
 Read #file:specs/acme_backend_spec.md.
@@ -270,6 +341,8 @@ Run ruff and pytest; fix until green.
 
 ## Phase 4 — Order search
 
+**Use: either tool, test-first** — ask for the tests only, review them, commit, then ask for the code.
+
 ```text
 Read #file:specs/acme_backend_spec.md.
 
@@ -287,6 +360,8 @@ Run ruff and pytest; fix until green.
 ---
 
 ## Phase 5 — Support tickets
+
+**Use: GitHub Copilot agent mode.**
 
 ```text
 Read #file:specs/acme_backend_spec.md.
@@ -311,7 +386,63 @@ Run ruff and pytest; fix until green.
 
 ---
 
-## Phase 6 — Review, README and polish
+## Phase 6 — UI: the API client (tested first)
+
+**Use: GitHub Copilot agent mode.**
+
+```text
+Read #file:specs/acme_backend_spec.md section 8 and #file:.github/copilot-instructions.md.
+
+Create ui/__init__.py and ui/api_client.py exactly as section 8 describes (AcmeClient, ApiError,
+NEXT_ORDER_STATUS, ticket_counts). Do not create the Streamlit page yet.
+
+Write the AcmeClient tests from section 8 in tests/test_ui.py, using the existing `client` and `seed`
+fixtures from tests/conftest.py (pass `client` into AcmeClient). Leave the AppTest test for the next phase.
+
+Run ruff and pytest; fix until green.
+```
+
+---
+
+## Phase 7 — UI: the Streamlit pages
+
+**Use: Claude Code for the Dashboard, Customers and Orders pages; then Copilot for the Tickets page.**
+Build the pages one at a time, with the API running in one terminal and Streamlit in another, so you
+see each page as it is written.
+
+```text
+Read #file:specs/acme_backend_spec.md section 8 and #file:ui/api_client.py.
+
+Create ui/streamlit_app.py with the sidebar navigation and the Dashboard, Customers and Orders pages
+from section 8. Leave a placeholder for Tickets. All API calls go through AcmeClient via one helper
+that turns ApiError and connection errors into st.error, as the spec says. Never import from app/.
+
+Add the AppTest test from section 8 to tests/test_ui.py. Run ruff and pytest; fix until green.
+Then tell me the two commands to start the API and the UI.
+```
+
+Then, in a fresh session with the other tool:
+
+```text
+Read #file:specs/acme_backend_spec.md section 8, #file:ui/streamlit_app.py and #file:ui/api_client.py.
+
+Replace the Tickets placeholder with the Tickets page from section 8: Queue, Ticket details and
+Raise a ticket tabs. Follow the patterns already in the file (the API-call helper, pagination, the
+success message kept across reruns). Run ruff and pytest.
+```
+
+**Check yourself in the browser** (`uvicorn app.main:app --reload` + `streamlit run ui/streamlit_app.py`):
+- Dashboard counts add up to 300
+- Orders: `refunded` shows 68 results; a `delivered` order offers *Move to returned*
+- Tickets: raising a ticket for customer 1 with order `A-1001` shows *404 — Order not found for this customer*
+- Stop uvicorn and refresh: the page says how to start the API instead of crashing
+
+---
+
+## Phase 8 — Review, README and polish
+
+**Use: Claude Code, with the `code-reviewer` subagent if you created one — a different tool from the one
+that wrote most of the code catches more.**
 
 ```text
 Read #file:specs/acme_backend_spec.md, then review the whole project against it like a strict senior
@@ -320,10 +451,13 @@ engineer. Report, before changing anything:
    messages, ordering, defaults).
 2. Any database column, type, index, FK or unique constraint that differs from section 3.
 3. Any endpoint without a test for each of its error codes.
-4. Bugs, N+1 queries, duplicated code, or anything that ignores .github/copilot-instructions.md.
+4. Anything in ui/ that breaks section 8: business rules re-implemented in the UI, imports from app/,
+   direct database access, API errors that can crash the page, deprecated Streamlit arguments.
+5. Bugs, N+1 queries, duplicated code, or anything that ignores .github/copilot-instructions.md.
 
 Then fix what you found, and write README.md with: one-paragraph intro, how to run (uvicorn, /docs),
-how to test (pytest -q, ruff check .), the data section (seed.json, never edit), the endpoints table,
+how to start the UI (streamlit run ui/streamlit_app.py, ACME_API_URL), an architecture line
+(Streamlit → FastAPI → SQLite), how to test (pytest -q, ruff check .), the data section (seed.json, never edit), the endpoints table,
 the pagination response shape, and the project layout tree.
 
 Finish by running ruff and pytest and pasting the final summary line of pytest.
@@ -331,9 +465,9 @@ Finish by running ruff and pytest and pasting the final summary line of pytest.
 
 ---
 
-## Final checklist (do this yourself, not Copilot)
+## Final checklist (do this yourself, not the AI tools)
 
-- [ ] `pytest -q` — all green, 30+ tests
+- [ ] `pytest -q` — all green, 40+ tests
 - [ ] `ruff check .` — no errors
 - [ ] `/docs` shows 12 endpoints under `health`, `customers`, `orders`, `tickets`
 - [ ] Try in `/docs`: search refunded orders for customer 12 in March 2026
@@ -341,16 +475,20 @@ Finish by running ruff and pytest and pasting the final summary line of pytest.
 - [ ] Try: move a `placed` order to `delivered` → 409
 - [ ] Try: raise a ticket using another customer's order → 404
 - [ ] Try: close a ticket, then set it to `open` → 409
+- [ ] The same four checks work from the Streamlit UI, and every error shows the API's message
+- [ ] `grep -rn "from app" ui/` finds nothing — the UI only talks HTTP
+- [ ] `CLAUDE.md` and `.github/copilot-instructions.md` still say the same thing
 - [ ] `git diff data/seed.json` is empty
-- [ ] Compare your API with `Section_04_AI_Coding_Tools/acme_support_copilot/` — note one thing Copilot
-      did better and one thing it did worse in `docs/tool_comparison.md`
+- [ ] Compare with `Section_04_AI_Coding_Tools/acme_support_copilot/` and fill in `docs/tool_comparison.md`:
+      what Claude Code did better, what Copilot did better, and which diffs you had to fix by hand
 
 ## Stretch goals (optional — keep them out of the core contract)
 
 Each one is a new spec in `specs/` and a new Copilot session. Write the spec first (Goal, Context,
 Acceptance criteria, Constraints, Out of scope — see `specs/order_search.md` in the reference project).
 
-- `GET /stats/tickets` — counts by status and by priority, plus open tickets older than 48 hours.
-- `GET /customers/{id}/tickets` — a customer's tickets, newest first.
+- `GET /stats/tickets` — counts by status and by priority, plus open tickets older than 48 hours;
+  show it as a chart on the Dashboard.
+- `GET /customers/{id}/tickets` — a customer's tickets, newest first, as a table on the Customers page.
 - `GET /tickets?order_id=` filter, and `GET /orders/{id}/tickets`.
 - Add `updated_at` to tickets and orders, set on every status change (write a migration note).

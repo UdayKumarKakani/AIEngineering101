@@ -1,5 +1,7 @@
 # Project: Acme Support Copilot
-- Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite, pytest
+- Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite, Streamlit, pytest
+- Backend in app/ (run: uvicorn app.main:app --reload); UI in ui/ (run: streamlit run ui/streamlit_app.py)
+- The UI talks to the API only through ui/api_client.py — never import app/ or open acme.db from ui/
 - Environment: the single venv at the repo root (`../../.venv`); packages come only from `../../requirements.txt`
 - Run tests: pytest -q        Lint: ruff check .       Format: ruff format .
 - Every new endpoint needs a Pydantic request/response model in app/schemas.py and a test in tests/

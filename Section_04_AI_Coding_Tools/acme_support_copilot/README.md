@@ -2,7 +2,8 @@
 
 A customer-support copilot for **Acme**, a fictional Indian online store (kurtas, pressure cookers,
 cricket bats, JEE workbooks…). This first version is the backend: customers, orders and support
-tickets, built with AI coding tools. Later versions add AI ticket triage, knowledge-base answers,
+tickets, plus a **Streamlit support desk** for the team — all built with Claude Code and GitHub
+Copilot. Later versions add AI ticket triage, knowledge-base answers,
 an agent that can act on orders, a fine-tuned model and a live deployment.
 
 ## Run it
@@ -16,8 +17,16 @@ uvicorn app.main:app --reload        # first start creates acme.db from data/see
 
 Open http://127.0.0.1:8000/docs to try every endpoint in the browser.
 
+In a second terminal, start the support desk UI (it calls the API above):
+
 ```bash
-pytest -q          # 33 tests
+streamlit run ui/streamlit_app.py    # opens http://localhost:8501
+```
+
+Set `ACME_API_URL` if the API runs somewhere other than http://127.0.0.1:8000.
+
+```bash
+pytest -q          # 41 tests
 ruff check .       # lint
 ruff format .      # format
 ```
@@ -49,6 +58,22 @@ having identical data.
 Paginated responses look like `{"items": [...], "total": 1000, "page": 1, "page_size": 20}`.
 `page_size` defaults to 20 and is capped at 100.
 
+## Support desk (Streamlit)
+
+```
+ Browser ──► Streamlit (ui/, :8501) ──HTTP──► FastAPI (app/, :8000) ──SQLAlchemy──► SQLite (acme.db)
+```
+
+| Page | What a support agent does there |
+|---|---|
+| Dashboard | Ticket counts per status; newest open high-priority tickets |
+| Customers | Filter by city; open a customer and see their orders |
+| Orders | Search by status, customer and dates; move an order to its next status |
+| Tickets | Work the queue with filters; change a ticket's status; raise a new ticket |
+
+The UI never touches the database. Every rule (order transitions, closed tickets, which orders a
+ticket may use) lives in the API, and the UI shows the API's error message when a rule says no.
+
 ## Layout
 
 ```
@@ -60,13 +85,16 @@ acme_support_copilot/
 │   ├── schemas.py         # Pydantic request/response models
 │   ├── seed.py            # loads data/seed.json into an empty database
 │   └── api/               # customers, orders, tickets routers + pagination helper
+├── ui/
+│   ├── streamlit_app.py   # the support desk: Dashboard, Customers, Orders, Tickets
+│   └── api_client.py      # AcmeClient — every HTTP call the UI makes
 ├── data/seed.json         # fixed dataset — never edit
 ├── scripts/generate_seed.py
-├── specs/order_search.md  # example spec handed to coding agents
+├── specs/                 # order_search.md, support_desk_ui.md — specs handed to coding agents
 ├── docs/tool_comparison.md
-├── tests/                 # pytest, in-memory SQLite per test
+├── tests/                 # pytest, in-memory SQLite per test; test_ui.py covers the UI
 ├── CLAUDE.md              # project memory for Claude Code
-├── AGENTS.md              # project memory for Codex and other agents
+├── AGENTS.md              # cross-tool agent instructions (read by Copilot's coding agent and others)
 ├── .github/copilot-instructions.md
 └── .claude/               # permissions, format hook, code-reviewer subagent, /add-endpoint skill
 ```

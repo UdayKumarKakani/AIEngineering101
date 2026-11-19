@@ -14,7 +14,7 @@ AIEngineering01/
 ├── Section_01_Python_for_Engineers/  # python_basics/ (lessons + Student Management Tool), python_extra_practice/
 ├── Section_02_Backend_Engineering/   # Days 1–6 — REST, FastAPI, Pydantic, middleware & DI, JWT auth, rate limiting & docs
 ├── Section_03_Databases/             # Days 7–9 — SQL, SQLAlchemy, relationships & migrations, Notes API capstone
-├── Section_04_AI_Coding_Tools/   # v0 backend — ai_coding_tools.ipynb, mini_coding_agent.py, review_exercise/
+├── Section_04_AI_Coding_Tools/   # v0 app — ai_coding_tools.ipynb, build_prompts.md, review_exercise/
 ├── Section_05_LLM_Engineering/   # v1 smart inbox — llm_engineering.ipynb, smart_inbox.py
 ├── Section_06_RAG_Engineering/   # v2 knowledge answers — rag_engineering.ipynb, knowledge_answers.py
 ├── Section_07_AI_Agents/         # v3 support agent — agents.ipynb, support_agent.py (+ MCP server, Celery worker)
@@ -32,7 +32,7 @@ AIEngineering01/
 
 | Version | Section | What the project gains | Tests |
 |---|---|---|---|
-| v0 Backend | 4 · AI Coding Tools | customers, orders, tickets API built with Claude Code, Copilot and Codex | 33 |
+| v0 Backend + UI | 4 · AI Coding Tools | customers, orders, tickets API (FastAPI + SQLite) and a Streamlit support desk, built with Claude Code and Copilot | 41 |
 | v1 Smart inbox | 5 · LLM Engineering | triage (27 intents), attachments, model routing, streamed replies | 59 |
 | v2 Knowledge answers | 6 · RAG | cited answers from an 18-document knowledge base, guardrails, refusals, RAGAS report | 97 |
 | v3 Support agent | 7 · Agents | LangGraph agent with tools and human approval, MCP server, memory, Celery, Langfuse, evals | 130 |
@@ -85,7 +85,7 @@ Hugging Face models (Qwen3-0.6B, the embedding and re-ranking models) download o
 ### Extra tools by section
 | Section | Install |
 |---|---|
-| 4 | VS Code + GitHub Copilot, Claude Code, Codex CLI, `jq` |
+| 4 | VS Code + GitHub Copilot, Claude Code, `jq` |
 | 7 | Node.js (MCP Inspector), Docker (Redis), optional Langfuse account |
 | 8 | Google account for Colab (T4 GPU); optional Weights & Biases and Hugging Face accounts |
 | 9 | Docker Desktop, GitHub account, Render account; optional Azure subscription + Azure CLI |
