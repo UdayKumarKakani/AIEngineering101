@@ -7,3 +7,4 @@
 - All LLM calls go through app/llm.py (model IDs live in its MODELS dict); never hard-code model names elsewhere
 - Tests must use tests/fake_llm.py — never call a real AI provider from tests
 - RAG settings live in app/rag/settings.py; tests use the `rag_env` fixture (fake embedder) and never download models
+- Streamlit UI in ui/ talks to the API only through ui/api_client.py — never imports app/, never opens acme.db, owns no RAG logic

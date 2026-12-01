@@ -1,17 +1,5 @@
-import pytest
-
-from app import llm
 from tests.conftest import new_collection
-from tests.fake_llm import FakeLLM, rate_limit_error
-
-
-@pytest.fixture
-def fake(monkeypatch, rag_env):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
-    fake = FakeLLM([])
-    monkeypatch.setattr(llm, "chat", fake.chat)
-    monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)
-    return fake
+from tests.fake_llm import rate_limit_error
 
 
 def test_chat_returns_answer_with_citations(client, fake):

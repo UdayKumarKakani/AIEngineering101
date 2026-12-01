@@ -6,7 +6,9 @@ cricket bats, JEE workbooks…).
 This version adds **knowledge answers**: `POST /chat` answers policy and FAQ questions from Acme's own
 documents (returns policy PDF, shipping guide in Word, FAQ web pages, product database…) with citations,
 and says "I don't know" when the documents don't cover a question. It sits on top of the smart inbox
-(LLM triage, attachments, streamed replies) and the customers / orders / tickets backend. Later versions
+(LLM triage, attachments, streamed replies) and the customers / orders / tickets backend. The Streamlit
+**Acme Support Desk** gets an **Ask Acme** chat page and a *Suggest a reply from help docs* button on tickets.
+Later versions
 add an agent that can act on orders, a fine-tuned model and a live deployment.
 
 ## Run it
@@ -19,10 +21,15 @@ python -m app.rag.ingest             # build the knowledge-base index (once; re-
 uvicorn app.main:app --reload        # first start creates acme.db from data/seed.json
 ```
 
-Open http://127.0.0.1:8000/docs to try every endpoint in the browser.
+Open http://127.0.0.1:8000/docs to try every endpoint in the browser. In a second terminal, start the
+support desk (it talks to the API over HTTP; set `ACME_API_URL` if the API is not on port 8000):
 
 ```bash
-pytest -q          # 97 tests — fake LLM and fake embedder, so they are free, offline and fast
+streamlit run ui/streamlit_app.py    # http://localhost:8501 — Dashboard, Customers, Orders, Tickets, Ask Acme
+```
+
+```bash
+pytest -q          # 112 tests — fake LLM and fake embedder, so they are free, offline and fast
 ruff check .       # lint
 ruff format .      # format
 ```
@@ -72,6 +79,15 @@ ruff format .      # format
 `/chat` is customer-facing: it can only retrieve documents with `audience=customer` and `status=current`.
 AI endpoints return **503** when no model is available or the index is empty, never a crash.
 
+## Ask Acme (Streamlit)
+
+The **Ask Acme** page is a chat over `POST /chat`: each answer shows its sources (`[n] title — file, page`),
+refusals appear in an info box, and **Details** shows the question that was actually searched (follow-ups are
+rewritten), any guardrail note, the model, latency and cost. A sidebar toggle switches to `POST /chat/stream`.
+On **Tickets → Ticket details**, *Suggest a reply from help docs* asks the same pipeline about the ticket and
+shows a cited draft — it never changes the ticket. The UI owns no RAG logic: no retrieval, prompts or refusal
+rules live in `ui/`.
+
 ## How /chat works
 
 ```
@@ -93,6 +109,9 @@ acme_support_copilot/
 │   ├── triage.py          # smart inbox: intents, attachments, draft replies
 │   ├── rag/               # settings, loaders, chunking, store, ingest, retrieve, guardrails, answer
 │   └── api/               # customers, orders, tickets, smart_inbox, chat routers
+├── ui/
+│   ├── api_client.py      # AcmeClient — every HTTP call the UI makes, incl. ask() and ask_stream()
+│   └── streamlit_app.py   # the Acme Support Desk, with the Ask Acme chat page
 ├── data/seed.json         # fixed dataset — never edit
 ├── data/kb/               # the knowledge base + manifest.json
 ├── data/attachments/      # sample invoice, UPI error screenshot, tickets chart

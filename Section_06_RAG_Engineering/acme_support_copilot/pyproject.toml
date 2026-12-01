@@ -2,6 +2,8 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+# ui/api_client.py gives /chat a longer timeout; in tests that client is FastAPI's TestClient, which ignores it
+filterwarnings = ["ignore:You should not use the 'timeout' argument with the TestClient"]
 
 [tool.ruff]
 line-length = 120

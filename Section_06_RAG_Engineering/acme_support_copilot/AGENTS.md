@@ -9,3 +9,4 @@
 - Tests must use tests/fake_llm.py — never call a real AI provider from tests
 - RAG settings live in app/rag/settings.py; never edit data/kb/ by hand (regenerate with scripts/make_kb.py)
 - RAG tests use the `rag_env` fixture (fake embedder, in-memory Chroma) — never download models in tests
+- Streamlit UI in ui/ talks to the API only through ui/api_client.py — never imports app/, never opens acme.db, owns no RAG logic

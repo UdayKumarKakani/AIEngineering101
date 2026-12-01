@@ -10,11 +10,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import llm
 from app.db import Base, get_db
 from app.main import app
 from app.rag import ingest, settings, store
 from app.seed import SEED_FILE, load_seed
 from tests.fake_embed import fake_embed
+from tests.fake_llm import FakeLLM
 
 
 @pytest.fixture
@@ -67,3 +69,13 @@ def rag_env(monkeypatch, kb_collection):
     monkeypatch.setattr(store, "collection", lambda: kb_collection)
     monkeypatch.setattr(settings, "USE_RERANKER", False)
     return kb_collection
+
+
+@pytest.fixture
+def fake(monkeypatch, rag_env):
+    """/chat against the test index, with a scripted LLM (set fake.replies) and a dummy key."""
+    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    fake = FakeLLM([])
+    monkeypatch.setattr(llm, "chat", fake.chat)
+    monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)
+    return fake

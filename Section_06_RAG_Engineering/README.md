@@ -4,7 +4,8 @@
 |---|---|
 | `rag_engineering.ipynb` | The lesson: every topic explained with examples, plus runnable cells |
 | `knowledge_answers.py` | Indexes the knowledge base and evaluates the pipeline: retrieval table, 25 questions, refusals, RAGAS |
-| `acme_support_copilot/` | Project: knowledge answers, with `app/rag/`, an 18-document knowledge base and `POST /chat` |
+| `acme_support_copilot/` | Project: knowledge answers, with `app/rag/`, an 18-document knowledge base, `POST /chat` and an Ask Acme page in the Streamlit desk |
+| `build_prompts.md` | Build it yourself: phase-by-phase Claude Code / Copilot prompts that add RAG (and an Ask Acme Streamlit page) to your Section 4 project |
 
 ## Topics
 1. RAG architecture — ingestion, retrieval, augmentation, generation; RAG vs long context vs fine-tuning
@@ -48,6 +49,9 @@ python Section_06_RAG_Engineering/knowledge_answers.py --models local --ragas   
 python Section_06_RAG_Engineering/knowledge_answers.py --ask "Do you ship to Nepal?"
 ```
 Results go to `acme_support_copilot/eval/rag_report.md` and `rag_results.csv`.
+
+Try it in the browser (from `acme_support_copilot/`): `uvicorn app.main:app --reload`, then in a second terminal
+`streamlit run ui/streamlit_app.py` → **Ask Acme**.
 
 **RAGAS version note:** the notebook and script use RAGAS 0.4 (`ragas.metrics.collections`). RAGAS 0.4 imports a module
 that `langchain-community` 0.4.2 removed, so `requirements.txt` pins `langchain-community<0.4.2`.
