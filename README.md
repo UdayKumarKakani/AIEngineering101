@@ -4,6 +4,10 @@ Course material, one folder per syllabus section. Sections 1–3 teach Python, b
 project. From Section 4 onwards you build one real product step by step: the **Acme Support Copilot**, a
 customer-support copilot for a fictional Indian online store.
 
+**[Your road to AI Engineer](https://ai-engineering-visually.onrender.com/roadmap/)**: every section and topic of
+this course as a skill tree, with the figures that explain each topic, links to the code here and a checklist to track
+your progress. The figures themselves are at [AI Engineering, visually](https://ai-engineering-visually.onrender.com/).
+
 ```
 AIEngineering01/
 ├── .venv/                        # ONE environment for the whole course (not in Git)
