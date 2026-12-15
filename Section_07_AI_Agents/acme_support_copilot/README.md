@@ -8,7 +8,7 @@ customer's orders, searches the knowledge base, triages and raises tickets and i
 ticket and refund waits for a **human's approval**. It remembers customers across conversations, can run
 in the background (Celery + Redis), is traced in Langfuse, and its tools are also available to Claude Code
 and Claude Desktop through an **MCP server**. It builds on knowledge answers (`/chat`, RAG), the smart inbox
-(LLM triage, attachments, streamed replies) and the customers / orders / tickets backend. The Streamlit
+(LLM triage, streamed replies) and the customers / orders / tickets backend. The Streamlit
 **Acme Support Desk** gets a **Support Agent** page: chat as a customer, approve, reject or edit the agent's
 tickets and refunds, see and delete what it remembers, and queue background runs. Later versions add a
 fine-tuned model and a live deployment.
@@ -41,7 +41,7 @@ streamlit run ui/streamlit_app.py    # http://localhost:8501 — Dashboard, Cust
 ```
 
 ```bash
-pytest -q          # 151 tests — fake LLM, fake embedder and a scripted fake chat model: free, offline, fast
+pytest -q          # 147 tests — fake LLM, fake embedder and a scripted fake chat model: free, offline, fast
 ruff check .       # lint
 ruff format .      # format
 ```
@@ -78,7 +78,6 @@ ruff format .      # format
 | Method | Path | What it does |
 |---|---|---|
 | POST | /tickets/triage | `{subject, message}` → intent (27 Bitext labels), priority, one-line summary, plus model used, latency and cost |
-| POST | /attachments/read | Upload a PNG/JPEG/WebP → kind, order id, amount, error message, summary |
 | POST | /tickets/{id}/draft-reply | Streams a draft reply that uses the ticket, customer and order facts |
 
 ### Knowledge answers (RAG)
@@ -150,7 +149,7 @@ acme_support_copilot/
 │   ├── db.py, models.py   # SQLite engine and tables
 │   ├── schemas.py         # Pydantic request/response models
 │   ├── llm.py             # call any model: chat, stream, JSON + validation, failover, cascade, images
-│   ├── triage.py          # smart inbox: intents, attachments, draft replies
+│   ├── triage.py          # smart inbox: intents, draft replies
 │   ├── rag/               # settings, loaders, chunking, store, ingest, retrieve, guardrails, answer
 │   ├── agent/             # settings, chat_models, tools, graph, memory, service, tracing
 │   └── api/               # customers, orders, tickets, smart_inbox, chat, agent, runs routers
@@ -161,11 +160,10 @@ acme_support_copilot/
 ├── worker.py              # Celery worker: background agent runs
 ├── data/seed.json         # fixed dataset — never edit
 ├── data/kb/               # the knowledge base + manifest.json
-├── data/attachments/      # sample invoice, UPI error screenshot, tickets chart
 ├── eval/                  # triage, RAG (questions.jsonl) and agent (agent_scenarios.jsonl) sets + reports
 ├── index/                 # Chroma vector store (not in Git — built by `python -m app.rag.ingest`)
 ├── chroma_data/memory/    # long-term memories (not in Git)
-├── scripts/               # generate_seed.py, make_sample_attachments.py, make_kb.py
+├── scripts/               # generate_seed.py, make_kb.py
 ├── tests/                 # pytest; fake LLM, fake embedder, scripted fake chat model
 └── CLAUDE.md, AGENTS.md, .github/copilot-instructions.md, .claude/   # coding-agent memory and settings
 ```

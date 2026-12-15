@@ -1,12 +1,10 @@
 import json
-from pathlib import Path
 
 import pytest
 
 from app import llm
 from tests.fake_llm import FakeLLM, rate_limit_error
 
-ATTACHMENTS = Path(__file__).resolve().parent.parent / "data" / "attachments"
 GOOD_TRIAGE = json.dumps({"intent": "payment_issue", "priority": "high", "summary": "UPI charged twice."})
 
 
@@ -60,31 +58,6 @@ def test_triage_returns_503_when_ai_is_down(client, fake):
 
 def test_triage_validates_input(client, fake):
     assert client.post("/tickets/triage", json={"subject": "Hi", "message": ""}).status_code == 422
-
-
-def test_read_invoice_attachment(client, fake):
-    fake.replies = [json.dumps({"kind": "invoice", "order_id": "A-1042", "amount_inr": 2113.0,
-                                "error_message": None, "summary": "GST invoice for a silk saree."})]  # fmt: skip
-    with open(ATTACHMENTS / "invoice_A-1042.png", "rb") as f:
-        response = client.post("/attachments/read", files={"file": ("invoice.png", f, "image/png")})
-    assert response.status_code == 200
-    assert response.json()["order_id"] == "A-1042"
-    sent = fake.calls[0]["messages"][0]["content"]
-    assert sent[0]["image_url"]["url"].startswith("data:image/png;base64,")
-
-
-def test_attachment_with_bad_order_id_is_retried(client, fake):
-    bad = json.dumps({"kind": "invoice", "order_id": "1042", "amount_inr": 2113, "error_message": None, "summary": "x"})
-    good = bad.replace('"1042"', '"A-1042"')
-    fake.replies = [bad, good]
-    with open(ATTACHMENTS / "invoice_A-1042.png", "rb") as f:
-        response = client.post("/attachments/read", files={"file": ("invoice.png", f, "image/png")})
-    assert response.json()["order_id"] == "A-1042"
-
-
-def test_attachment_must_be_an_image(client, fake):
-    response = client.post("/attachments/read", files={"file": ("notes.txt", b"hello", "text/plain")})
-    assert response.status_code == 415
 
 
 def test_draft_reply_streams_and_uses_ticket_facts(client, fake, seed):

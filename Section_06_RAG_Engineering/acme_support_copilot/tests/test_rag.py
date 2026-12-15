@@ -17,7 +17,7 @@ KB = settings.KB_DIR
 def test_manifest_lists_every_file_and_metadata_has_no_none():
     manifest = loaders.read_manifest()
     assert sorted(manifest) == sorted(p.name for p in KB.iterdir() if p.name != "manifest.json")
-    docs = loaders.load_kb(ocr=False)
+    docs = loaders.load_kb()
     for d in docs:
         assert all(isinstance(v, str | int | float | bool) for v in d["meta"].values())  # Chroma's rule
 
@@ -28,14 +28,8 @@ def test_pdf_loader_gives_one_document_per_page():
     assert "30 days" in docs[0]["text"]
 
 
-def test_scanned_pdf_is_skipped_without_ocr_and_read_with_it(monkeypatch):
-    assert loaders.load_pdf(KB / "warranty_card_scanned.pdf", ocr=False) == []
-    monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    fake = FakeLLM(["The gasket is NOT covered by warranty."])
-    monkeypatch.setattr(llm, "chat", fake.chat)
-    docs = loaders.load_pdf(KB / "warranty_card_scanned.pdf", ocr=True)
-    assert docs[0]["meta"]["extraction"] == "ocr" and "gasket" in docs[0]["text"]
-    assert fake.calls[0]["messages"][0]["content"][0]["type"] == "image_url"
+def test_scanned_pdf_without_text_layer_is_skipped():
+    assert loaders.load_pdf(KB / "warranty_card_scanned.pdf") == []
 
 
 def test_docx_html_text_and_sqlite_loaders():
@@ -88,11 +82,11 @@ def test_ingestion_removes_documents_no_longer_in_the_kb(monkeypatch):
 def test_real_kb_ingests(kb_collection):
     assert kb_collection.count() > 30
     sources = {m["source"] for m in kb_collection.get(include=["metadatas"])["metadatas"]}
-    assert "product_catalogue.db" in sources and "warranty_card_scanned.pdf" not in sources  # no OCR in tests
+    assert "product_catalogue.db" in sources and "warranty_card_scanned.pdf" not in sources  # no text layer
 
 
 def test_second_ingest_adds_nothing(rag_env):
-    assert ingest.ingest(ocr=False, col=rag_env)["added"] == 0
+    assert ingest.ingest(col=rag_env)["added"] == 0
 
 
 # ---- Retrieval ------------------------------------------------------------------

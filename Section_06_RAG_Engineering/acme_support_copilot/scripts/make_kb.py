@@ -3,7 +3,7 @@
     python scripts/make_kb.py
 
 18 documents in six formats, chosen so every RAG lesson has something real to work on:
-- PDF with a text layer (returns policies), a *scanned* PDF with no text layer (old warranty card → needs OCR)
+- PDF with a text layer (returns policies), a *scanned* PDF with no text layer (old warranty card → skipped: no text layer)
 - DOCX (shipping, festive sale), HTML (payments and FAQs), TXT, Markdown, and a SQLite product catalogue
 - an OLD and a NEW returns policy that disagree (15 vs 30 days) → dates and status metadata matter
 - two INTERNAL support SOPs (refund limits, escalation) → must never reach a customer (access control)

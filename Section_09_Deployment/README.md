@@ -38,4 +38,4 @@ docker compose up --build                                     # API + Redis + wo
 Then follow the notebook (topic 8) to put the project in its own GitHub repository and deploy it.
 
 **Measured on the reference build:** the image uses about **260 MB of RAM** running (fits Render's free 512 MB) and
-contains no PyTorch; 162 tests pass in a clean environment with only `requirements.dev.txt`, as in CI.
+contains no PyTorch; 158 tests pass in a clean environment with only `requirements.dev.txt`, as in CI.

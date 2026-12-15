@@ -66,11 +66,11 @@ def new_collection():
 
 @pytest.fixture(scope="session")
 def kb_collection():
-    """The real knowledge base, indexed once per test run with the fake embedder (no OCR, no downloads)."""
+    """The real knowledge base, indexed once per test run with the fake embedder (no downloads)."""
     mp = pytest.MonkeyPatch()
     mp.setattr(store, "embed", fake_embed)
     col = new_collection()
-    ingest.ingest(ocr=False, col=col)
+    ingest.ingest(col=col)
     mp.undo()
     return col
 

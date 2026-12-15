@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project: Acme Support Copilot (Section 5 — smart inbox)
 Customer-support backend for Acme, a fictional Indian online store (prices in ₹), plus LLM features:
-ticket triage, attachment reading and streamed draft replies. Later course sections copy this project
+ticket triage and streamed draft replies. Later course sections copy this project
 and extend it, so keep it self-contained.
 
 - Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite, pytest
@@ -14,7 +14,7 @@ and extend it, so keep it self-contained.
 ## Commands (run from this folder)
 ```bash
 uvicorn app.main:app --reload     # first start creates acme.db from data/seed.json; docs at /docs
-pytest -q                         # 59 tests, offline (fake LLM), in-memory DB
+pytest -q                         # 55 tests, offline (fake LLM), in-memory DB
 pytest -q tests/test_smart_inbox.py::test_triage_returns_validated_result   # single test
 ruff check .                      # lint      ruff format .   # format
 python ../smart_inbox.py          # live eval: 20 labelled tickets → eval/triage_results.csv + triage_report.md
@@ -33,15 +33,15 @@ runs `ruff format` on every edited `.py` file.
   before `/{order_id}`. Order status only moves forward (`ALLOWED_TRANSITIONS` in `orders.py`); closed tickets can't reopen.
   Status/priority enums are duplicated as tuples in `models.py` and `Literal`s in `schemas.py` — keep them in sync.
 - **LLM layer** (`app/llm.py`): the only place that talks to providers. `MODELS` maps aliases
-  (`fast`, `strong`, `vision`, `local`, `claude`, …) to provider + model; `PRICES` drives cost in USD/INR.
+  (`fast`, `strong`, `local`, `claude`, …) to provider + model; `PRICES` drives cost in USD/INR.
   Together/OpenAI/Groq/Ollama go through the OpenAI SDK; Claude through the Anthropic SDK
-  (`_to_anthropic` converts messages and images). Building blocks: `chat` → `chat_json` (validate against a
+  (`_to_anthropic` pulls out the system prompt). Building blocks: `chat` → `chat_json` (validate against a
   Pydantic model, feed the error back and retry) → `cascade_json` (try models in order, escalate on
-  `StructuredOutputError` or retryable provider errors); plus `chat_with_failover`, `stream_chat`, `image_message`.
+  `StructuredOutputError` or retryable provider errors); plus `chat_with_failover`, `stream_chat`.
   Keys load from the repo-root `.env`; `is_available()` checks a key exists. Everything raises `LLMError` on total failure.
   Settings sit above the imports on purpose (E402 is ignored for this file).
 - **Domain logic** (`app/triage.py`): the 27 Bitext `INTENTS` (kept identical so a fine-tuned classifier can
-  replace the LLM later), prompts, the `TriageResult`/`AttachmentInfo` output schemas, and routing
+  replace the LLM later), prompts, the `TriageResult` output schema, and routing
   (`pick_models`: tickets over 2,000 chars skip `fast`). Functions return `Outcome` (result, model, tried, latency, cost).
   Ticket text always goes in the user message, never the system prompt (a test enforces this).
 - **AI endpoints** (`app/api/smart_inbox.py`): map `LLMError` → 503. `/tickets/{id}/draft-reply` checks

@@ -10,7 +10,6 @@ What this module gives you:
     chat_json()            reply validated against a Pydantic model, retried with the error if invalid
     chat_with_failover()   try the next model when a provider is down or rate-limited
     cascade_json()         cheap model first, escalate to a stronger one when validation fails
-    image_message()        build a user message with an image (invoices, screenshots)
 
 Model IDs live in ONE place — the MODELS dict right below. Change a model there and every
 notebook, script and endpoint picks it up.
@@ -24,7 +23,6 @@ MODELS = {
     "fast": {"provider": "groq", "model": "openai/gpt-oss-20b", "reasoning_effort": "low"},
     "strong": {"provider": "groq", "model": "openai/gpt-oss-120b", "reasoning_effort": "low"},
     "reasoning": {"provider": "groq", "model": "openai/gpt-oss-120b", "reasoning_effort": "high"},
-    "vision": {"provider": "groq", "model": "qwen/qwen3.8-27b", "reasoning_effort": "none"},
     # Local, free, private (needs Ollama running: `ollama pull qwen3:4b-instruct` and `ollama pull qwen3:4b`)
     "local": {"provider": "ollama", "model": "qwen3:4b-instruct"},
     "local_reasoning": {"provider": "ollama", "model": "qwen3:4b"},  # always thinks before answering
@@ -42,7 +40,6 @@ MODELS = {
 PRICES = {
     "Qwen/Qwen3.5-9B": (0.17, 0.25),
     "openai/gpt-oss-120b": (0.15, 0.60),
-    "qwen/qwen3.8-27b": (0.80, 4.00),
     "qwen3:4b-instruct": (0.0, 0.0),
     "qwen3:4b": (0.0, 0.0),
     "acme-intent": (0.0, 0.0),  # self-hosted: no per-token price (you pay for the machine instead)
@@ -55,9 +52,7 @@ TIMEOUT_SECONDS = 60
 MAX_RETRIES = 2  # the SDK retries 429s, 5xx and connection errors with backoff
 # ---------------------------------------------------------------------------
 
-import base64
 import json
-import mimetypes
 import os
 import re
 import time
@@ -174,26 +169,9 @@ def _openai_params(cfg: dict, kwargs: dict) -> dict:
 
 
 def _to_anthropic(messages: list[dict]) -> tuple[str | None, list[dict]]:
-    """Claude takes the system prompt separately and images in its own block format."""
+    """Claude takes the system prompt separately from the other messages."""
     system = "\n\n".join(m["content"] for m in messages if m["role"] == "system") or None
-    converted = []
-    for m in messages:
-        if m["role"] == "system":
-            continue
-        content = m["content"]
-        if isinstance(content, list):
-            blocks = []
-            for part in content:
-                if part["type"] == "image_url":
-                    header, data = part["image_url"]["url"].split(",", 1)
-                    media_type = header.removeprefix("data:").removesuffix(";base64")
-                    blocks.append(
-                        {"type": "image", "source": {"type": "base64", "media_type": media_type, "data": data}}
-                    )
-                else:
-                    blocks.append(part)
-            content = blocks
-        converted.append({"role": m["role"], "content": content})
+    converted = [{"role": m["role"], "content": m["content"]} for m in messages if m["role"] != "system"]
     return system, converted
 
 
@@ -355,20 +333,3 @@ def cascade_json[T: BaseModel](
         except (StructuredOutputError, *RETRYABLE_ERRORS) as e:
             errors.append(f"{m}: {e}")
     raise LLMError("No model produced valid output — " + "; ".join(errors))
-
-
-# ---------------------------------------------------------------------------
-# Images
-# ---------------------------------------------------------------------------
-def image_part(image: str | Path | bytes, mime_type: str | None = None) -> dict:
-    """An image as an OpenAI-style content part (base64 data URL)."""
-    if isinstance(image, (str, Path)):
-        mime_type = mime_type or mimetypes.guess_type(str(image))[0] or "image/png"
-        image = Path(image).read_bytes()
-    data = base64.b64encode(image).decode()
-    return {"type": "image_url", "image_url": {"url": f"data:{mime_type or 'image/png'};base64,{data}"}}
-
-
-def image_message(text: str, image: str | Path | bytes, mime_type: str | None = None) -> dict:
-    """A user message containing an image and a question about it."""
-    return {"role": "user", "content": [image_part(image, mime_type), {"type": "text", "text": text}]}

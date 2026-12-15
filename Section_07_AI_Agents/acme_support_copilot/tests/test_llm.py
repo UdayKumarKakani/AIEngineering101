@@ -84,17 +84,11 @@ def test_failover_raises_when_everything_fails(monkeypatch, keys):
         llm.chat_with_failover("Hi", models=("fast", "strong"))
 
 
-def test_image_message_is_a_base64_data_url():
-    message = llm.image_message("What is this?", b"\x89PNG fake bytes", "image/png")
-    assert message["content"][0]["image_url"]["url"].startswith("data:image/png;base64,")
-    assert message["content"][1] == {"type": "text", "text": "What is this?"}
-
-
 def test_claude_message_conversion():
-    msgs = [{"role": "system", "content": "Be brief"}, llm.image_message("Read it", b"abc", "image/png")]
+    msgs = [{"role": "system", "content": "Be brief"}, {"role": "user", "content": "Hi"}]
     system, converted = llm._to_anthropic(msgs)
     assert system == "Be brief"
-    assert converted[0]["content"][0]["source"] == {"type": "base64", "media_type": "image/png", "data": "YWJj"}
+    assert converted == [{"role": "user", "content": "Hi"}]
 
 
 def test_hybrid_reasoning_flag_goes_in_extra_body():

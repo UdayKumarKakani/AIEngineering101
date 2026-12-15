@@ -5,8 +5,7 @@ Smart Inbox — run the Acme Support Copilot's AI features end to end
 
 1. Triage the 20 labelled sample tickets (intent, priority, summary) and log
    accuracy, latency and cost for every ticket — the milestone check for this section.
-2. Read the sample attachments (invoice photo, UPI error screenshot) with a vision model.
-3. Stream a draft reply to a real ticket, token by token.
+2. Stream a draft reply to a real ticket, token by token.
 
 Model IDs live at the top of acme_support_copilot/app/llm.py (MODELS). Choose which of them
 to use here with --models. Run from the repo root with the course environment active:
@@ -21,7 +20,6 @@ to use here with --models. Run from the repo root with the course environment ac
 # Settings
 # ---------------------------------------------------------------------------
 TRIAGE_MODELS = ("fast", "strong")  # aliases from MODELS in app/llm.py — cheap first, then escalate
-VISION_MODELS = ("vision",)
 REPLY_MODEL = "fast"
 DEFAULT_TICKET_ID = 1
 # ---------------------------------------------------------------------------
@@ -42,7 +40,6 @@ sys.path.insert(0, str(PROJECT))
 from app import llm, triage  # needs the project on sys.path first
 
 SAMPLES = PROJECT / "eval" / "triage_samples.jsonl"
-ATTACHMENTS = PROJECT / "data" / "attachments"
 console = Console()
 
 
@@ -142,20 +139,6 @@ def run_compare() -> None:
     console.print(table)
 
 
-def run_attachments(models: tuple[str, ...]) -> None:
-    console.rule("Attachments (vision)")
-    for name in ("invoice_A-1042.png", "upi_payment_failed.png"):
-        path = ATTACHMENTS / name
-        try:
-            out = triage.read_attachment(path.read_bytes(), "image/png", models=models)
-        except llm.LLMError as e:
-            console.print(f"[red]{name}: {e}[/]")
-            continue
-        console.print(f"[bold]{name}[/] → {out.result.model_dump()}")
-        console.print(f"[dim]  {out.model} · {out.latency_s:.1f}s · ₹{out.cost_inr:.4f}[/]")
-    console.print()
-
-
 def run_reply(ticket_id: int, model: str) -> None:
     console.rule(f"Draft reply for ticket #{ticket_id} (streaming)")
     seed = json.loads((PROJECT / "data" / "seed.json").read_text())
@@ -171,7 +154,7 @@ def run_reply(ticket_id: int, model: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the Smart Inbox AI features.")
     parser.add_argument("--models", help="Comma-separated aliases from app/llm.py, e.g. fast,strong or local")
-    parser.add_argument("--only", choices=["triage", "attachments", "reply"], help="Run just one part")
+    parser.add_argument("--only", choices=["triage", "reply"], help="Run just one part")
     parser.add_argument("--compare", action="store_true", help="Compare fast vs strong vs cascade on triage")
     parser.add_argument("--ticket", type=int, default=DEFAULT_TICKET_ID, help="Ticket id for the draft reply")
     args = parser.parse_args()
@@ -182,8 +165,6 @@ def main() -> None:
         return
     if args.only in (None, "triage"):
         run_triage(chosen or TRIAGE_MODELS)
-    if args.only in (None, "attachments"):
-        run_attachments(VISION_MODELS)  # needs a model that can see images
     if args.only in (None, "reply"):
         run_reply(args.ticket, chosen[0] if chosen else REPLY_MODEL)
 

@@ -59,7 +59,7 @@ def run_ingest(rebuild: bool) -> None:
         import shutil
 
         shutil.rmtree(settings.INDEX_DIR, ignore_errors=True)
-    stats = ingest.ingest(ocr=llm.is_available(settings.OCR_MODEL))
+    stats = ingest.ingest()
     console.print(f"Indexed: added {stats['added']}, unchanged {stats['unchanged']}, deleted {stats['deleted']} "
                   f"→ {stats['total']} chunks ({stats['seconds']}s)\n")  # fmt: skip
 

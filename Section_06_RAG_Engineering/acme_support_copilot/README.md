@@ -6,7 +6,7 @@ cricket bats, JEE workbooks…).
 This version adds **knowledge answers**: `POST /chat` answers policy and FAQ questions from Acme's own
 documents (returns policy PDF, shipping guide in Word, FAQ web pages, product database…) with citations,
 and says "I don't know" when the documents don't cover a question. It sits on top of the smart inbox
-(LLM triage, attachments, streamed replies) and the customers / orders / tickets backend. The Streamlit
+(LLM triage, streamed replies) and the customers / orders / tickets backend. The Streamlit
 **Acme Support Desk** gets an **Ask Acme** chat page and a *Suggest a reply from help docs* button on tickets.
 Later versions
 add an agent that can act on orders, a fine-tuned model and a live deployment.
@@ -29,7 +29,7 @@ streamlit run ui/streamlit_app.py    # http://localhost:8501 — Dashboard, Cust
 ```
 
 ```bash
-pytest -q          # 112 tests — fake LLM and fake embedder, so they are free, offline and fast
+pytest -q          # 108 tests — fake LLM and fake embedder, so they are free, offline and fast
 ruff check .       # lint
 ruff format .      # format
 ```
@@ -66,7 +66,6 @@ ruff format .      # format
 | Method | Path | What it does |
 |---|---|---|
 | POST | /tickets/triage | `{subject, message}` → intent (27 Bitext labels), priority, one-line summary, plus model used, latency and cost |
-| POST | /attachments/read | Upload a PNG/JPEG/WebP → kind, order id, amount, error message, summary |
 | POST | /tickets/{id}/draft-reply | Streams a draft reply that uses the ticket, customer and order facts |
 
 ### Knowledge answers (RAG)
@@ -106,7 +105,7 @@ acme_support_copilot/
 │   ├── db.py, models.py   # SQLite engine and tables
 │   ├── schemas.py         # Pydantic request/response models
 │   ├── llm.py             # call any model: chat, stream, JSON + validation, failover, cascade, images
-│   ├── triage.py          # smart inbox: intents, attachments, draft replies
+│   ├── triage.py          # smart inbox: intents, draft replies
 │   ├── rag/               # settings, loaders, chunking, store, ingest, retrieve, guardrails, answer
 │   └── api/               # customers, orders, tickets, smart_inbox, chat routers
 ├── ui/
@@ -114,10 +113,9 @@ acme_support_copilot/
 │   └── streamlit_app.py   # the Acme Support Desk, with the Ask Acme chat page
 ├── data/seed.json         # fixed dataset — never edit
 ├── data/kb/               # the knowledge base + manifest.json
-├── data/attachments/      # sample invoice, UPI error screenshot, tickets chart
 ├── eval/                  # triage samples + report; questions.jsonl (25) + rag_report.md
 ├── index/                 # Chroma vector store (not in Git — built by `python -m app.rag.ingest`)
-├── scripts/               # generate_seed.py, make_sample_attachments.py, make_kb.py
+├── scripts/               # generate_seed.py, make_kb.py
 ├── tests/                 # pytest; fake LLM (fake_llm.py) and fake embedder (fake_embed.py)
 └── CLAUDE.md, AGENTS.md, .github/copilot-instructions.md, .claude/   # coding-agent memory and settings
 ```

@@ -76,7 +76,7 @@ def create_ticket(
 @mcp.resource("policy://returns")
 def returns_policy() -> str:
     """The current Acme returns and refunds policy (text of returns_policy_2026.pdf)."""
-    pages = loaders.load_pdf(settings.KB_DIR / "returns_policy_2026.pdf", ocr=False)
+    pages = loaders.load_pdf(settings.KB_DIR / "returns_policy_2026.pdf")
     return "\n\n".join(p["text"] for p in pages)
 
 

@@ -1,19 +1,15 @@
-"""Smart inbox endpoints: AI triage, attachment reading and streamed draft replies."""
+"""Smart inbox endpoints: AI triage and streamed draft replies."""
 
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
 from app import llm, triage
 from app.db import DbSession
 from app.llm import LLMError
 from app.models import Customer, Order, Ticket
-from app.schemas import AttachmentResponse, TriageRequest, TriageResponse
+from app.schemas import TriageRequest, TriageResponse
 
 router = APIRouter(tags=["smart inbox"])
-
-ALLOWED_IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp"}
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
-
 
 def _run_info(outcome: triage.Outcome) -> dict:
     return {
@@ -30,20 +26,6 @@ def triage_ticket(body: TriageRequest):
         outcome = triage.triage(body.subject, body.message)
     except LLMError as e:
         raise HTTPException(status_code=503, detail=f"AI triage unavailable: {e}") from e
-    return {**outcome.result.model_dump(), **_run_info(outcome)}
-
-
-@router.post("/attachments/read", response_model=AttachmentResponse)
-async def read_attachment(file: UploadFile):
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(status_code=415, detail="Upload a PNG, JPEG or WebP image")
-    data = await file.read()
-    if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(status_code=413, detail="Image must be 5 MB or smaller")
-    try:
-        outcome = triage.read_attachment(data, file.content_type)
-    except LLMError as e:
-        raise HTTPException(status_code=503, detail=f"AI vision unavailable: {e}") from e
     return {**outcome.result.model_dump(), **_run_info(outcome)}
 
 

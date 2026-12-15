@@ -38,7 +38,7 @@ cd Section_06_RAG_Engineering/acme_support_copilot
 python -m app.rag.ingest          # ~10 s after the downloads; re-running adds nothing
 ```
 No Together AI key yet? Set `PRACTICE = "local"` in the notebook's first code cell (needs `qwen3:4b-instruct` in
-Ollama). Without a vision model, the scanned warranty card is skipped during ingestion — that is one of the lessons.
+Ollama). The scanned warranty card has no text layer, so ingestion skips it — that is one of the lessons.
 
 ## Run it (from the repo root)
 ```bash

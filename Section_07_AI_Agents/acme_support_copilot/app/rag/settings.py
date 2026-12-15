@@ -30,6 +30,5 @@ MIN_RERANK_SCORE = -11.0  # best chunk below this → refuse without calling the
 # Generation
 ANSWER_MODELS = ("fast", "strong", "local")  # aliases from app/llm.py MODELS, tried in order (failover)
 CONDENSE_MODEL = "fast"  # rewrites follow-up questions into standalone ones
-OCR_MODEL = "vision"  # reads scanned PDFs that have no text layer
 CONTEXT_TOKEN_BUDGET = 3000  # max tokens of retrieved text in one prompt
 MAX_ANSWER_TOKENS = 400

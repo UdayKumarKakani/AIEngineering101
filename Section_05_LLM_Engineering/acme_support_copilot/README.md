@@ -4,7 +4,7 @@ A customer-support copilot for **Acme**, a fictional Indian online store (kurtas
 cricket bats, JEE workbooks…).
 
 This version is the **smart inbox**: on top of the customers / orders / tickets backend it triages
-tickets with an LLM (intent, priority, summary), reads invoice photos and error screenshots, and
+tickets with an LLM (intent, priority, summary) and
 streams draft replies. It uses a cheap model first and escalates to a stronger one only when needed.
 Later versions add knowledge-base answers, an agent that can act on orders, a fine-tuned model and a
 live deployment.
@@ -55,7 +55,6 @@ having identical data.
 | Method | Path | What it does |
 |---|---|---|
 | POST | /tickets/triage | `{subject, message}` → intent (27 Bitext labels), priority, one-line summary, plus model used, latency and cost |
-| POST | /attachments/read | Upload a PNG/JPEG/WebP → kind, order id, amount, error message, summary |
 | POST | /tickets/{id}/draft-reply | Streams a draft reply that uses the ticket, customer and order facts |
 
 AI endpoints return **503** when no model is available (for example, no API key), never a crash.
@@ -73,13 +72,12 @@ acme_support_copilot/
 │   ├── models.py          # customers, orders, tickets tables
 │   ├── schemas.py         # Pydantic request/response models
 │   ├── seed.py            # loads data/seed.json into an empty database
-│   ├── llm.py             # call any model: chat, stream, JSON + validation, failover, cascade, images
-│   ├── triage.py          # 27 intents, triage prompt, attachment reading, draft replies
+│   ├── llm.py             # call any model: chat, stream, JSON + validation, failover, cascade
+│   ├── triage.py          # 27 intents, triage prompt, draft replies
 │   └── api/               # customers, orders, tickets, smart_inbox routers + pagination helper
 ├── data/seed.json         # fixed dataset — never edit
-├── data/attachments/      # sample invoice, UPI error screenshot, tickets chart
 ├── eval/                  # 20 labelled triage samples + the latest triage report
-├── scripts/               # generate_seed.py, make_sample_attachments.py
+├── scripts/               # generate_seed.py
 ├── specs/order_search.md  # example spec handed to coding agents
 ├── docs/tool_comparison.md
 ├── tests/                 # pytest, in-memory SQLite per test, fake LLM (fake_llm.py)
@@ -97,7 +95,6 @@ Every model ID is in the `MODELS` dict at the top of `app/llm.py`:
 |---|---|---|
 | `fast` | Together AI `Qwen/Qwen3.5-9B` (thinking off) | Triage first attempt, draft replies |
 | `strong` | Together AI `openai/gpt-oss-120b` (low reasoning) | Escalation when `fast` fails validation; long tickets |
-| `vision` | Together AI `Qwen/Qwen3.5-9B` | Attachments |
 | `local` | Ollama `qwen3:4b-instruct` | Free offline work; failover |
 
 Measure accuracy, latency and cost on the 20 sample tickets with `python ../smart_inbox.py`

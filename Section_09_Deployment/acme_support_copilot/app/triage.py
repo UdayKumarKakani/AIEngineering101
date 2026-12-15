@@ -1,4 +1,4 @@
-"""Smart inbox: triage tickets, read attachments and draft replies with LLMs.
+"""Smart inbox: triage tickets and draft replies with LLMs.
 
 Intent labels are the 27 from the Bitext customer-support dataset, so a fine-tuned model can
 replace the LLM classifier later without changing the API.
@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 from app import intent_model, llm
 from app.config import settings
@@ -22,7 +22,6 @@ Priority = Literal["low", "medium", "high"]
 
 TRIAGE_BACKEND = settings.triage_backend  # "llm" (Section 5 prompt) or "finetuned" (Section 8 model)
 TRIAGE_MODELS = ("fast", "strong")  # cascade: cheap first, escalate if the answer is invalid
-VISION_MODELS = ("vision",)
 REPLY_MODEL = "fast"
 LONG_TICKET_CHARS = 2000  # rule-based routing: very long tickets go straight to the strong model
 
@@ -31,21 +30,6 @@ class TriageResult(BaseModel):
     intent: Intent
     priority: Priority
     summary: str = Field(description="One line, at most 20 words, in English", max_length=200)
-
-
-class AttachmentInfo(BaseModel):
-    kind: Literal["invoice", "error_screenshot", "product_photo", "other"]
-    order_id: str | None = Field(None, description="Acme order id like A-1042, if visible")
-    amount_inr: float | None = Field(None, description="Total amount in rupees, if visible")
-    error_message: str | None = Field(None, description="Exact error text shown, if any")
-    summary: str = Field(description="One sentence describing what the image shows")
-
-    @field_validator("order_id")
-    @classmethod
-    def order_id_format(cls, v: str | None) -> str | None:
-        if v is not None and not re.fullmatch(r"A-\d{4}", v):
-            raise ValueError("order_id must look like A-1042")
-        return v
 
 
 @dataclass
@@ -137,18 +121,6 @@ def triage(
     result, chat_result, tried = llm.cascade_json(
         messages, TriageResult, models=models or pick_models(subject, message), temperature=0, max_tokens=300
     )
-    return Outcome(result, chat_result.model, tried, time.perf_counter() - start, chat_result.cost_inr)
-
-
-ATTACHMENT_PROMPT = """This image was attached to an Acme customer-support ticket.
-Identify what it is and extract the order id, total amount in rupees and any error message you can see.
-Use null for anything not visible. Do not guess."""
-
-
-def read_attachment(image: bytes, mime_type: str, models: tuple[str, ...] = VISION_MODELS) -> Outcome[AttachmentInfo]:
-    start = time.perf_counter()
-    messages = [llm.image_message(ATTACHMENT_PROMPT, image, mime_type)]
-    result, chat_result, tried = llm.cascade_json(messages, AttachmentInfo, models=models, max_tokens=400)
     return Outcome(result, chat_result.model, tried, time.perf_counter() - start, chat_result.cost_inr)
 
 

@@ -3,8 +3,8 @@
 | Start here | |
 |---|---|
 | `llm_engineering.ipynb` | The lesson: every topic explained with examples, plus runnable cells |
-| `smart_inbox.py` | Runs the project's AI features: triages 20 labelled tickets (accuracy, latency, cost), reads attachments, streams a reply |
-| `acme_support_copilot/` | Project: the smart inbox, with `app/llm.py`, `app/triage.py`, 3 AI endpoints and 59 tests |
+| `smart_inbox.py` | Runs the project's AI features: triages 20 labelled tickets (accuracy, latency, cost) and streams a reply |
+| `acme_support_copilot/` | Project: the smart inbox, with `app/llm.py`, `app/triage.py`, 2 AI endpoints and 55 tests |
 
 ## Topics
 1. LLM internals — transformers, attention, tokenization, next-token prediction
@@ -19,10 +19,9 @@
 10. Streaming responses & async LLM calls
 11. Multi-model routing, cascades & provider failover
 12. Reasoning models — reasoning effort and the reasoning vs standard trade-off
-13. Multimodal inputs — images and document understanding (invoices, charts, screenshots)
 
-**Project: Acme Support Copilot (smart inbox)** — ticket triage with the 27 Bitext intent labels, reading invoice and
-screenshot attachments, model routing (cheap model first, escalate on failure) and streamed draft replies.
+**Project: Acme Support Copilot (smart inbox)** — ticket triage with the 27 Bitext intent labels,
+model routing (cheap model first, escalate on failure) and streamed draft replies.
 
 ## Before class (at home — these are large downloads)
 ```bash
@@ -37,7 +36,7 @@ output, streaming, async and routing exercises then all run free on your laptop.
 ## Run the smart inbox (from the repo root)
 ```bash
 python Section_05_LLM_Engineering/smart_inbox.py                  # Together AI: fast → strong cascade
-python Section_05_LLM_Engineering/smart_inbox.py --models local   # free, local (attachments still need the vision model)
+python Section_05_LLM_Engineering/smart_inbox.py --models local   # free, local
 python Section_05_LLM_Engineering/smart_inbox.py --compare        # fast vs strong vs cascade
 python Section_05_LLM_Engineering/smart_inbox.py --only reply --ticket 17
 ```

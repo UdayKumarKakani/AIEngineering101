@@ -33,11 +33,11 @@ AIEngineering01/
 | Version | Section | What the project gains | Tests |
 |---|---|---|---|
 | v0 Backend + UI | 4 · AI Coding Tools | customers, orders, tickets API (FastAPI + SQLite) and a Streamlit support desk, built with Claude Code and Copilot | 41 |
-| v1 Smart inbox | 5 · LLM Engineering | triage (27 intents), attachments, model routing, streamed replies | 59 |
-| v2 Knowledge answers | 6 · RAG | cited answers from an 18-document knowledge base, guardrails, refusals, RAGAS report | 97 |
-| v3 Support agent | 7 · Agents | LangGraph agent with tools and human approval, MCP server, memory, Celery, Langfuse, evals | 130 |
-| v4 Cheap triage | 8 · Fine-Tuning | LoRA-tuned Qwen3-0.6B intent model behind `TRIAGE_BACKEND=finetuned` | 151 |
-| v5 Live | 9 · Deployment | env-based config, slim Docker image, CI/CD to Render / Azure, smoke tests | 162 |
+| v1 Smart inbox | 5 · LLM Engineering | triage (27 intents), model routing, streamed replies | 55 |
+| v2 Knowledge answers | 6 · RAG | cited answers from an 18-document knowledge base, guardrails, refusals, RAGAS report | 108 |
+| v3 Support agent | 7 · Agents | LangGraph agent with tools and human approval, MCP server, memory, Celery, Langfuse, evals | 147 |
+| v4 Cheap triage | 8 · Fine-Tuning | LoRA-tuned Qwen3-0.6B intent model behind `TRIAGE_BACKEND=finetuned` | 147 |
+| v5 Live | 9 · Deployment | env-based config, slim Docker image, CI/CD to Render / Azure, smoke tests | 158 |
 
 Each section folder holds that section's notebook, its script and **that section's version of the project**. The
 project grows section by section: each copy starts from the previous section's finished project.

@@ -14,31 +14,20 @@ import pymupdf
 import trafilatura
 from bs4 import BeautifulSoup
 
-from app import llm
 from app.rag import settings
 
 log = logging.getLogger(__name__)
 
-OCR_PROMPT = "Transcribe all the text in this scanned document exactly, line by line. Output only the text."
-
-
-def ocr_image(png: bytes) -> str:
-    """Read text from an image with a vision LLM (no Tesseract install needed)."""
-    return llm.chat([llm.image_message(OCR_PROMPT, png, "image/png")], model=settings.OCR_MODEL, max_tokens=800).text
-
-
-def load_pdf(path: Path, ocr: bool = True) -> list[dict]:
-    """One document per page. Pages with no text layer (scans) go to OCR when a vision model is available."""
+def load_pdf(path: Path) -> list[dict]:
+    """One document per page. Pages with no text layer (scans) are skipped with a warning."""
     docs = []
     with pymupdf.open(path) as pdf:
         for number, page in enumerate(pdf, start=1):
-            text, method = page.get_text(), "text"
+            text = page.get_text()
             if not text.strip():
-                if not (ocr and llm.is_available(settings.OCR_MODEL)):
-                    log.warning("%s page %d has no text layer and OCR is off — skipped", path.name, number)
-                    continue
-                text, method = ocr_image(page.get_pixmap(dpi=150).tobytes("png")), "ocr"
-            docs.append({"text": text, "meta": {"page": number, "extraction": method}})
+                log.warning("%s page %d has no text layer (scanned) — skipped", path.name, number)
+                continue
+            docs.append({"text": text, "meta": {"page": number, "extraction": "text"}})
     return docs
 
 
@@ -94,11 +83,11 @@ LOADERS = {
 }
 
 
-def load_file(path: Path, meta: dict, ocr: bool = True) -> list[dict]:
+def load_file(path: Path, meta: dict) -> list[dict]:
     loader = LOADERS.get(path.suffix.lower())
     if loader is None:
         raise ValueError(f"No loader for {path.suffix} files ({path.name})")
-    docs = loader(path, ocr=ocr) if loader is load_pdf else loader(path)
+    docs = loader(path)
     for d in docs:
         d["meta"] = {"source": path.name, **meta, **d["meta"]}
     return docs
@@ -108,9 +97,9 @@ def read_manifest(kb_dir: Path = settings.KB_DIR) -> dict[str, dict]:
     return json.loads((kb_dir / "manifest.json").read_text())
 
 
-def load_kb(kb_dir: Path = settings.KB_DIR, ocr: bool = True) -> list[dict]:
+def load_kb(kb_dir: Path = settings.KB_DIR) -> list[dict]:
     """Load every file listed in the manifest."""
     docs = []
     for name, meta in read_manifest(kb_dir).items():
-        docs += load_file(kb_dir / name, meta, ocr=ocr)
+        docs += load_file(kb_dir / name, meta)
     return docs

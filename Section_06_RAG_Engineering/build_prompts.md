@@ -30,7 +30,7 @@ Streamlit (ui/, :8501) ── Ask Acme page / ticket "Suggest a reply" ──HTT
 2. **The Section 5 pieces RAG needs.** If you added the smart inbox to your project in Section 5, you
    already have them. If not, copy these from `Section_05_LLM_Engineering/acme_support_copilot/` — they are
    the only Section 5 code this section depends on:
-   - `app/llm.py` → `app/llm.py` (chat, stream, failover, images, cost — all model IDs in `MODELS`)
+   - `app/llm.py` → `app/llm.py` (chat, stream, failover, cost — all model IDs in `MODELS`)
    - `tests/fake_llm.py` → `tests/fake_llm.py` (scripted replies, so tests never call a real model)
    - the `AIRun` class from `app/schemas.py` (model, models_tried, latency_ms, cost_inr) → your `app/schemas.py`
    - from `pyproject.toml`: the per-file ignore `"app/llm.py" = ["E402"]`
@@ -127,7 +127,7 @@ K10 Use it from the support desk — an Ask Acme chat page in Streamlit, and a "
 | Format | Files | Loader notes |
 |---|---|---|
 | PDF | returns_policy_2026.pdf (current), returns_policy_2024.pdf (superseded) | one document per page; page numbers from 1 |
-| Scanned PDF | warranty_card_scanned.pdf | no text layer → OCR with the "vision" model; skipped (with a warning) when OCR is off or no vision model |
+| Scanned PDF | warranty_card_scanned.pdf | no text layer → skipped with a warning (no OCR, to save tokens) |
 | DOCX | shipping_and_delivery.docx, festive_sale_terms_2026.docx | Word headings become "#"/"##" Markdown lines |
 | HTML | faq_orders.html, faq_account.html, faq_products.html, payment_methods.html | keep main content, drop nav/footer; faq_products.html contains a planted prompt injection |
 | TXT / MD | warranty.txt, invoices_and_gst.txt, privacy_and_data.txt, damaged_or_wrong_item.txt, gift_cards_and_wallet.md, acme_care_plus.md, internal_refund_approval_sop.md, internal_escalation_rules.md | read as-is; the two internal_* files are audience=internal |
@@ -144,7 +144,7 @@ CANDIDATES = 20 (per retriever, before fusion / re-ranking), TOP_K = 5 (chunks t
 USE_RERANKER = True, RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 MIN_RERANK_SCORE = -11.0 (best re-ranked chunk below this → refuse without calling the LLM)
 ANSWER_MODELS = ("fast", "strong", "local") — aliases from app/llm.py, tried in order (failover)
-CONDENSE_MODEL = "fast", OCR_MODEL = "vision"
+CONDENSE_MODEL = "fast"
 CONTEXT_TOKEN_BUDGET = 3000 tokens, MAX_ANSWER_TOKENS = 400
 
 ## 5. Pipeline (package app/rag/)
@@ -152,19 +152,18 @@ Every document and chunk is a dict {"text": str, "meta": dict}; retrieved chunks
 Chroma metadata values must be str, int, float or bool — never None or lists.
 
 ### loaders.py
-- load_pdf(path, ocr=True), load_docx(path), load_html(path), load_text(path), load_sqlite(path)
+- load_pdf(path), load_docx(path), load_html(path), load_text(path), load_sqlite(path)
   each return list[dict]; their meta has "page" (0 when the format has no pages) and "extraction"
-  ("text" | "ocr" | "database"); load_sqlite also adds "sku".
-- PDF: pymupdf. A page with no text goes to ocr_image(png) only if ocr=True and
-  llm.is_available(settings.OCR_MODEL); OCR uses llm.chat with llm.image_message.
+  ("text" | "database"); load_sqlite also adds "sku".
+- PDF: pymupdf. A page with no text (a scan) is skipped with a log warning — no OCR.
 - DOCX: python-docx; style "Heading N" → N "#" characters before the text.
 - HTML: trafilatura.extract(html, include_tables=True, favor_recall=True); BeautifulSoup get_text as fallback.
 - SQLite: open read-only (file:...?mode=ro), SELECT * FROM products ORDER BY sku, one sentence per row:
   "Product: <name> (SKU <sku>, category <category>). Price: Rs <price with commas>. Return window: <n> days.
   <N months warranty | No warranty>. <description>"
-- LOADERS maps suffix → loader; load_file(path, meta, ocr) merges {"source": file name, **manifest meta,
+- LOADERS maps suffix → loader; load_file(path, meta) merges {"source": file name, **manifest meta,
   **loader meta}; unknown suffix → ValueError.
-- read_manifest(kb_dir) and load_kb(kb_dir, ocr) load every file listed in the manifest.
+- read_manifest(kb_dir) and load_kb(kb_dir) load every file listed in the manifest.
 
 ### chunking.py
 - clean(text): drop boilerplate lines (BOILERPLATE regex list: "Acme Retail Pvt Ltd · Help Centre" headers,
@@ -189,8 +188,8 @@ Chroma metadata values must be str, int, float or bool — never None or lists.
 Every function takes an optional `col` so tests can pass an in-memory collection.
 
 ### ingest.py
-ingest(kb_dir=KB_DIR, ocr=True, col=None) → stats + "chunks_per_source" + "seconds", using
-keep_sources = the manifest's file names. CLI: python -m app.rag.ingest [--rebuild] [--no-ocr]; prints chunks
+ingest(kb_dir=KB_DIR, col=None) → stats + "chunks_per_source" + "seconds", using
+keep_sources = the manifest's file names. CLI: python -m app.rag.ingest [--rebuild]; prints chunks
 per source and "added X, unchanged Y, deleted Z → N chunks".
 
 ### retrieve.py
@@ -277,13 +276,13 @@ index/ (generated, git-ignored)
 - tests/conftest.py adds:
   - new_collection(): chromadb.EphemeralClient() collection with a unique name and cosine space
   - session-scoped kb_collection: monkeypatch store.embed with fake_embed (pytest.MonkeyPatch(), undo after),
-    ingest the REAL data/kb with ocr=False into new_collection()
+    ingest the REAL data/kb into new_collection()
   - rag_env (function scope): store.embed → fake_embed, store.collection → kb_collection,
     settings.USE_RERANKER → False; returns the collection
 - LLM tests set a dummy TOGETHER_API_KEY and patch llm.chat / llm.stream_chat with FakeLLM.
 - Required tests (tests/test_rag.py and tests/test_chat.py):
   manifest lists every file in data/kb and no metadata value is None; PDF gives one document per page;
-  scanned PDF skipped without OCR and read with a fake vision reply (image sent as image_url);
+  scanned PDF (no text layer) is skipped;
   DOCX headings, HTML keeps content and drops the footer, Markdown, SQLite gives 15 products;
   clean removes header/footer; chunks respect size and keep meta + chunk number; fixed chunks overlap;
   ingestion is idempotent and replaces stale chunks of a changed file; a source removed from the manifest is
@@ -374,11 +373,11 @@ Move the `fake` fixture from tests/test_chat.py to tests/conftest.py so both fil
 Read #file:specs/knowledge_answers_spec.md (sections 3, 4 and 5 "loaders.py") and #file:app/llm.py.
 
 Create app/rag/__init__.py, app/rag/settings.py and app/rag/loaders.py exactly as the spec says.
-OCR must go through llm.chat with llm.image_message — no other way of calling a model.
+Scanned pages (no text layer) are skipped with a warning — do not add OCR.
 
 Then start tests/test_rag.py with the loader tests from section 8: manifest vs files and no None metadata,
 one document per PDF page (returns_policy_2026.pdf has 3 pages and page 1 mentions "30 days"), scanned PDF
-skipped with ocr=False and read with a FakeLLM vision reply, DOCX/HTML/Markdown/SQLite loaders
+skipped (returns []), DOCX/HTML/Markdown/SQLite loaders
 (payment_methods.html keeps "Rs 10,000" and drops "Careers"; the catalogue has 15 products).
 
 Run ruff and pytest; fix until green. Do not write chunking or embeddings yet.
@@ -386,7 +385,7 @@ Run ruff and pytest; fix until green. Do not write chunking or embeddings yet.
 
 **Check yourself:**
 ```bash
-python -c "from app.rag import loaders; d = loaders.load_kb(ocr=False); print(len(d)); print(d[0])"
+python -c "from app.rag import loaders; d = loaders.load_kb(); print(len(d)); print(d[0])"
 ```
 Look at a few documents. Is the HTML footer gone? Does every `meta` have `source`, `title`, `audience`, `status`?
 
@@ -441,9 +440,8 @@ No test may load a real embedding model. Run ruff and pytest and tell me how lon
 
 **Check yourself** (this one downloads/loads the real model, so it's slow the first time):
 ```bash
-python -m app.rag.ingest --no-ocr     # chunks per source, then "added N ..."
-python -m app.rag.ingest --no-ocr     # must print: added 0, unchanged N, deleted 0
-python -m app.rag.ingest              # with a vision model: the scanned warranty card is now read via OCR
+python -m app.rag.ingest              # chunks per source, then "added N ..." (warns: scanned warranty card skipped)
+python -m app.rag.ingest              # must print: added 0, unchanged N, deleted 0
 ```
 
 ---
@@ -671,7 +669,7 @@ like a strict senior engineer. Report, before changing anything:
 7. Bugs, duplicated code, or anything that ignores CLAUDE.md.
 
 Then fix what you found and update README.md: what knowledge answers do, how to build the index
-(python -m app.rag.ingest, --rebuild, --no-ocr), the two new endpoints, the pipeline diagram, a settings table,
+(python -m app.rag.ingest, --rebuild), the two new endpoints, the pipeline diagram, a settings table,
 how to run the evaluation, the Ask Acme page and ticket "Suggest a reply" button (with a screenshot), and the
 project layout including app/rag/. Finish with ruff and pytest and paste the
 final pytest summary line.

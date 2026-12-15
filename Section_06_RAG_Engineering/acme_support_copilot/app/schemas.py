@@ -96,13 +96,6 @@ class TriageResponse(AIRun):
     summary: str
 
 
-class AttachmentResponse(AIRun):
-    kind: str
-    order_id: str | None
-    amount_inr: float | None
-    error_message: str | None
-    summary: str
-
 
 # ---- Knowledge answers (RAG) -------------------------------------------------
 class ChatTurn(BaseModel):
