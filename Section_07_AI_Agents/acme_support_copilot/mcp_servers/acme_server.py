@@ -4,7 +4,9 @@ This server is for Acme SUPPORT STAFF (not customers), so search_kb also sees in
 look up any order. The host (e.g. Claude Code) asks the human before each tool call that changes data.
 
     python mcp_servers/acme_server.py                       # stdio (how hosts start it)
+    python mcp_servers/acme_server.py --http                # standalone: http://127.0.0.1:8001/mcp (API uses 8000)
     claude mcp add acme -- /ABS/PATH/.venv/bin/python /ABS/PATH/mcp_servers/acme_server.py
+    claude mcp add --transport http acme http://127.0.0.1:8001/mcp
     npx @modelcontextprotocol/inspector /ABS/PATH/.venv/bin/python /ABS/PATH/mcp_servers/acme_server.py
 
 Never print() in a stdio server: stdout carries the protocol. Log to stderr.
@@ -93,4 +95,7 @@ def draft_reply(ticket_id: int) -> str:
 if __name__ == "__main__":
     with SessionLocal() as db:
         load_seed(db)  # creates acme.db on first run
-    mcp.run()  # stdio by default
+    if "--http" in sys.argv:
+        mcp.run(transport="streamable-http", host="127.0.0.1", port=8001)  # many clients, until Ctrl+C
+    else:
+        mcp.run()  # stdio by default

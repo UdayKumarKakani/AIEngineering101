@@ -60,7 +60,7 @@ python-docx
 trafilatura
 beautifulsoup4
 rank-bm25
-ragas                  # RAG evaluation (0.4+: ragas.metrics.collections)
+ragas>=0.4             # RAG evaluation (0.4+: ragas.metrics.collections)
 langchain-community<0.4.2   # ragas 0.4 imports a module removed in 0.4.2
 cohere
 streamlit

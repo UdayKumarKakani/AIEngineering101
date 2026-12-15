@@ -38,7 +38,7 @@ def test_chat_503_when_models_fail(client, fake):
 def test_chat_503_without_any_key(client, fake, monkeypatch):
     from app.rag import settings
 
-    monkeypatch.delenv("TOGETHER_API_KEY")
+    monkeypatch.delenv("GROQ_API_KEY")
     monkeypatch.setattr(settings, "ANSWER_MODELS", ("fast", "strong"))  # cloud only: "local" needs no key
     assert client.post("/chat", json={"message": "Is shipping free?"}).status_code == 503
 

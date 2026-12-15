@@ -11,3 +11,4 @@
 - RAG tests use the `rag_env` fixture (fake embedder, in-memory Chroma) — never download models in tests
 - Agent tools get `customer_id` from graph state (InjectedState), never from model arguments; data-changing tools call interrupt() first
 - Agent tests use the `agent` fixture (scripted fake chat model) — never call a real model from tests
+- Streamlit UI in ui/ talks to the API only through ui/api_client.py — never imports app/, never opens acme.db, owns no RAG or agent logic

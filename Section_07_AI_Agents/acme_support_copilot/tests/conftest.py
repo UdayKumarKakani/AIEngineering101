@@ -11,6 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import llm
 from app.agent import memory, service
 from app.agent import tools as agent_tools
 from app.agent.graph import build_graph
@@ -20,6 +21,7 @@ from app.rag import ingest, settings, store
 from app.seed import SEED_FILE, load_seed
 from tests.fake_chat_model import FakeChatModel
 from tests.fake_embed import fake_embed
+from tests.fake_llm import FakeLLM
 
 
 @pytest.fixture
@@ -98,3 +100,13 @@ def agent(monkeypatch, session_factory, rag_env, memory_col):
     graph = build_graph(checkpointer=InMemorySaver(), model=model)
     monkeypatch.setattr(service, "graph", lambda: graph)
     return model
+
+
+@pytest.fixture
+def fake(monkeypatch, rag_env):
+    """/chat against the test index, with a scripted LLM (set fake.replies) and a dummy key."""
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    fake = FakeLLM([])
+    monkeypatch.setattr(llm, "chat", fake.chat)
+    monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)
+    return fake

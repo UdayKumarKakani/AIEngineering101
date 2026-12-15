@@ -18,7 +18,7 @@ def ingest(kb_dir: Path = settings.KB_DIR, ocr: bool = True, col=None) -> dict:
     start = time.perf_counter()
     docs = loaders.load_kb(kb_dir, ocr=ocr)
     chunks = chunking.chunk_documents(docs)
-    stats = store.upsert_chunks(chunks, col=col)
+    stats = store.upsert_chunks(chunks, col=col, keep_sources=set(loaders.read_manifest(kb_dir)))
     stats["chunks_per_source"] = dict(Counter(c["meta"]["source"] for c in chunks))
     stats["seconds"] = round(time.perf_counter() - start, 1)
     return stats

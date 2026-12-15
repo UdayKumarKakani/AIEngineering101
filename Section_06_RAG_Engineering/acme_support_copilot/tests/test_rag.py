@@ -30,7 +30,7 @@ def test_pdf_loader_gives_one_document_per_page():
 
 def test_scanned_pdf_is_skipped_without_ocr_and_read_with_it(monkeypatch):
     assert loaders.load_pdf(KB / "warranty_card_scanned.pdf", ocr=False) == []
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM(["The gasket is NOT covered by warranty."])
     monkeypatch.setattr(llm, "chat", fake.chat)
     docs = loaders.load_pdf(KB / "warranty_card_scanned.pdf", ocr=True)
@@ -74,6 +74,15 @@ def test_ingestion_is_idempotent_and_removes_stale_chunks(monkeypatch):
     assert store.upsert_chunks(chunks, col) == {"added": 0, "unchanged": 3, "deleted": 0, "total": 3}
     changed = chunks[:2] + [{"text": "A brand new fact.", "meta": {"source": "a.txt", "page": 0}}]
     assert store.upsert_chunks(changed, col) == {"added": 1, "unchanged": 2, "deleted": 1, "total": 3}
+
+
+def test_ingestion_removes_documents_no_longer_in_the_kb(monkeypatch):
+    monkeypatch.setattr(store, "embed", fake_embed)
+    col = new_collection()
+    a = [{"text": f"Fact {i} from a.", "meta": {"source": "a.txt", "page": 0}} for i in range(2)]
+    b = [{"text": "Fact from b.", "meta": {"source": "b.txt", "page": 0}}]
+    store.upsert_chunks(a + b, col, keep_sources={"a.txt", "b.txt"})
+    assert store.upsert_chunks(a, col, keep_sources={"a.txt"}) == {"added": 0, "unchanged": 2, "deleted": 1, "total": 2}
 
 
 def test_real_kb_ingests(kb_collection):
@@ -143,7 +152,7 @@ def test_token_budget_and_deduplication():
 # ---- Grounded answers -----------------------------------------------------------
 @pytest.fixture
 def fake(monkeypatch):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)

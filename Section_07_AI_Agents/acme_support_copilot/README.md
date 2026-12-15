@@ -8,8 +8,10 @@ customer's orders, searches the knowledge base, triages and raises tickets and i
 ticket and refund waits for a **human's approval**. It remembers customers across conversations, can run
 in the background (Celery + Redis), is traced in Langfuse, and its tools are also available to Claude Code
 and Claude Desktop through an **MCP server**. It builds on knowledge answers (`/chat`, RAG), the smart inbox
-(LLM triage, attachments, streamed replies) and the customers / orders / tickets backend. Later versions add
-a fine-tuned model and a live deployment.
+(LLM triage, attachments, streamed replies) and the customers / orders / tickets backend. The Streamlit
+**Acme Support Desk** gets a **Support Agent** page: chat as a customer, approve, reject or edit the agent's
+tickets and refunds, see and delete what it remembers, and queue background runs. Later versions add a
+fine-tuned model and a live deployment.
 
 ## Run it
 
@@ -26,12 +28,20 @@ celery -A worker worker --loglevel=info          # Windows: add --pool=solo
 
 # optional: the MCP server in Claude Code (absolute paths)
 claude mcp add acme -- /ABS/PATH/.venv/bin/python /ABS/PATH/mcp_servers/acme_server.py
+# or standalone over HTTP: start it, then connect by URL
+python mcp_servers/acme_server.py --http                       # http://127.0.0.1:8001/mcp
+claude mcp add --transport http acme http://127.0.0.1:8001/mcp
 ```
 
-Open http://127.0.0.1:8000/docs to try every endpoint in the browser.
+Open http://127.0.0.1:8000/docs to try every endpoint in the browser. In a second terminal, start the
+support desk (it talks to the API over HTTP; set `ACME_API_URL` if the API is not on port 8000):
 
 ```bash
-pytest -q          # 130 tests — fake LLM, fake embedder and a scripted fake chat model: free, offline, fast
+streamlit run ui/streamlit_app.py    # http://localhost:8501 — Dashboard, Customers, Orders, Tickets, Ask Acme, Support Agent
+```
+
+```bash
+pytest -q          # 151 tests — fake LLM, fake embedder and a scripted fake chat model: free, offline, fast
 ruff check .       # lint
 ruff format .      # format
 ```
@@ -119,6 +129,18 @@ START → agent (LLM + tools, system prompt with remembered facts) ─ tool call
 State is saved after every step (SQLite checkpointer, `agent_threads.sqlite`), so threads survive restarts.
 Each user turn has a budget: `MAX_STEPS` LLM calls and `MAX_TOKENS_PER_TURN` tokens (`app/agent/settings.py`).
 
+## The support desk (Streamlit)
+
+- **Ask Acme** — a chat over `POST /chat` with sources under every answer (from Section 6).
+- **Support Agent** — pick a customer and chat as them through `POST /agent/chat`. When the agent wants to
+  create a ticket or issue a refund, the page shows what it wants to do and who must approve it (support
+  agent, team lead or finance team, from the refund SOP); you **Approve** or **Reject**, or edit a ticket
+  before approving. Each reply shows the tools used, steps, tokens, cost and time. **End session & save
+  memory** writes long-term memory; the **Memory** tab lists it and deletes it; **Background runs** queues a
+  run on the Celery worker and opens a paused run in the chat so you can decide.
+
+The UI owns no agent logic: no prompts, tools or approval rules live in `ui/`.
+
 ## Layout
 
 ```
@@ -132,7 +154,10 @@ acme_support_copilot/
 │   ├── rag/               # settings, loaders, chunking, store, ingest, retrieve, guardrails, answer
 │   ├── agent/             # settings, chat_models, tools, graph, memory, service, tracing
 │   └── api/               # customers, orders, tickets, smart_inbox, chat, agent, runs routers
-├── mcp_servers/acme_server.py  # the same tools for Claude Code / Claude Desktop (MCP, stdio)
+├── ui/
+│   ├── api_client.py      # AcmeClient — every HTTP call the UI makes (incl. /chat and the agent endpoints)
+│   └── streamlit_app.py   # the Acme Support Desk: Ask Acme and Support Agent pages
+├── mcp_servers/acme_server.py  # the same tools for Claude Code / Claude Desktop (MCP, stdio or --http)
 ├── worker.py              # Celery worker: background agent runs
 ├── data/seed.json         # fixed dataset — never edit
 ├── data/kb/               # the knowledge base + manifest.json

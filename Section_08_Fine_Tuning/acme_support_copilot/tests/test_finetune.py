@@ -17,7 +17,7 @@ TICKET = {"subject": "Money deducted twice", "message": "Rs 2,499 debited twice 
 
 @pytest.fixture
 def fake(monkeypatch):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     return fake

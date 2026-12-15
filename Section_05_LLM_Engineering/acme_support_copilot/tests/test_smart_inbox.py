@@ -12,7 +12,7 @@ GOOD_TRIAGE = json.dumps({"intent": "payment_issue", "priority": "high", "summar
 
 @pytest.fixture
 def fake(monkeypatch):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)
@@ -102,5 +102,5 @@ def test_draft_reply_for_missing_ticket(client, fake):
 
 
 def test_draft_reply_returns_503_before_streaming_without_a_key(client, fake, monkeypatch):
-    monkeypatch.delenv("TOGETHER_API_KEY")
+    monkeypatch.delenv("GROQ_API_KEY")
     assert client.post("/tickets/1/draft-reply").status_code == 503

@@ -1,11 +1,11 @@
 # Project: Acme Support Copilot
-- Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite, Streamlit, pytest
-- Backend in app/ (run: uvicorn app.main:app --reload); UI in ui/ (run: streamlit run ui/streamlit_app.py)
-- The UI talks to the API only through ui/api_client.py — never import app/ or open acme.db from ui/
-- Environment: the single venv at the repo root (`../../.venv`); packages come only from `../../requirements.txt`
-- Run tests: pytest -q        Lint: ruff check .       Format: ruff format .
-- Every new endpoint needs a Pydantic request/response model in app/schemas.py and a test in tests/
+- Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (typed `Mapped[...]` style), SQLite, Streamlit, httpx, pytest, ruff
+- Backend in app/; Streamlit UI in ui/. The UI calls the API only through ui/api_client.py — never imports app/, never opens acme.db
+- The full spec lives in specs/acme_backend_spec.md — follow it exactly; ask me if it is unclear
+- Every new endpoint needs a Pydantic model in app/schemas.py and tests in tests/
 - Routes take the database as `db: DbSession` (from app/db.py); list endpoints use `paginate()`
-- Seed data comes from data/seed.json — never edit it
-- Never read or print .env; never commit secrets
-- Keep changes small; explain the plan before editing more than 3 files
+- Return Pydantic/ORM objects via `response_model`; raise `HTTPException` with the status codes in the spec
+- No new dependencies beyond requirements.txt
+- Never edit data/seed.json or scripts/generate_seed.py; never read .env or print secrets
+- Run `ruff check .`, `ruff format .` and `pytest -q` before you say you are finished
+- Keep code small and readable: short module docstrings, comments only where the "why" is not obvious

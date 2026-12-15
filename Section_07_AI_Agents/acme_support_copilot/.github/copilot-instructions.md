@@ -8,3 +8,4 @@
 - Tests must use tests/fake_llm.py — never call a real AI provider from tests
 - RAG settings live in app/rag/settings.py; tests use the `rag_env` fixture (fake embedder) and never download models
 - Agent tools: `customer_id` comes from graph state; data-changing tools call interrupt() for approval first; tests use the `agent` fixture
+- Streamlit UI in ui/ talks to the API only through ui/api_client.py — never imports app/, never opens acme.db, owns no RAG or agent logic

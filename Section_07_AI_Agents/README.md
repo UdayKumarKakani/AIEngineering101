@@ -4,7 +4,8 @@
 |---|---|
 | `agents.ipynb` | The lesson: every topic explained with examples, plus runnable cells |
 | `support_agent.py` | Chat with the support agent in the terminal (you approve its actions), or evaluate it on 15 scenarios |
-| `acme_support_copilot/` | Project: the support agent — `app/agent/`, an MCP server, a Celery worker and the agent endpoints |
+| `acme_support_copilot/` | Project: the support agent — `app/agent/`, an MCP server, a Celery worker, the agent endpoints and a Support Agent page in the Streamlit desk |
+| `build_prompts.md` | Build it yourself: phase-by-phase Claude Code / Copilot prompts that add the agent (and its Streamlit page) to your Section 6 project |
 
 ## Topics
 1. Agent architecture — perception, planning, action, memory
@@ -49,6 +50,10 @@ Connect the MCP server to Claude Code (absolute paths):
 ```bash
 claude mcp add acme -- $(pwd)/.venv/bin/python $(pwd)/Section_07_AI_Agents/acme_support_copilot/mcp_servers/acme_server.py
 ```
+
+Try it in the browser (from `acme_support_copilot/`): `uvicorn app.main:app --reload`, then in a second terminal
+`streamlit run ui/streamlit_app.py` → **Support Agent**. Chat as customer 69 and ask for a refund of order A-1006 to
+see the approval card.
 
 Background runs:
 ```bash

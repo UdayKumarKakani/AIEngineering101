@@ -41,15 +41,23 @@ def chunk_id(chunk: dict) -> str:
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
-def upsert_chunks(chunks: list[dict], col=None) -> dict:
-    """Add new chunks, skip unchanged ones, delete stale chunks of the sources being ingested."""
+def upsert_chunks(chunks: list[dict], col=None, keep_sources: set[str] | None = None) -> dict:
+    """Add new chunks, skip unchanged ones, delete stale chunks of the sources being ingested.
+
+    keep_sources: every source that still exists (e.g. the manifest). Chunks of any other source are deleted,
+    so a document removed from the knowledge base disappears from the index too.
+    """
     col = col or collection()
     new = {chunk_id(c): c for c in chunks}
     sources = sorted({c["meta"]["source"] for c in chunks})
     existing = set(col.get(where={"source": {"$in": sources}}, include=[])["ids"]) if sources else set()
+    removed = set()
+    if keep_sources is not None:
+        where = {"source": {"$nin": sorted(keep_sources)}} if keep_sources else None
+        removed = set(col.get(where=where, include=[])["ids"])
 
     to_add = [i for i in new if i not in existing]
-    stale = sorted(existing - set(new))
+    stale = sorted((existing - set(new)) | removed)
     if stale:
         col.delete(ids=stale)
     if to_add:

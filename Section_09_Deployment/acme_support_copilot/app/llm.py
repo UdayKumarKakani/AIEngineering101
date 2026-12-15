@@ -20,11 +20,11 @@ notebook, script and endpoint picks it up.
 # Models — change model IDs here
 # ---------------------------------------------------------------------------
 MODELS = {
-    # Together AI (main course provider)
-    "fast": {"provider": "together", "model": "Qwen/Qwen3.5-9B", "reasoning": False},
-    "strong": {"provider": "together", "model": "openai/gpt-oss-120b", "reasoning_effort": "low"},
-    "reasoning": {"provider": "together", "model": "openai/gpt-oss-120b", "reasoning_effort": "high"},
-    "vision": {"provider": "together", "model": "Qwen/Qwen3.5-9B", "reasoning": False},
+    # Groq (main course provider)
+    "fast": {"provider": "groq", "model": "openai/gpt-oss-20b", "reasoning_effort": "low"},
+    "strong": {"provider": "groq", "model": "openai/gpt-oss-120b", "reasoning_effort": "low"},
+    "reasoning": {"provider": "groq", "model": "openai/gpt-oss-120b", "reasoning_effort": "high"},
+    "vision": {"provider": "groq", "model": "qwen/qwen3.8-27b", "reasoning_effort": "none"},
     # Local, free, private (needs Ollama running: `ollama pull qwen3:4b-instruct` and `ollama pull qwen3:4b`)
     "local": {"provider": "ollama", "model": "qwen3:4b-instruct"},
     "local_reasoning": {"provider": "ollama", "model": "qwen3:4b"},  # always thinks before answering
@@ -42,6 +42,7 @@ MODELS = {
 PRICES = {
     "Qwen/Qwen3.5-9B": (0.17, 0.25),
     "openai/gpt-oss-120b": (0.15, 0.60),
+    "qwen/qwen3.8-27b": (0.80, 4.00),
     "qwen3:4b-instruct": (0.0, 0.0),
     "qwen3:4b": (0.0, 0.0),
     "acme-intent": (0.0, 0.0),  # self-hosted: no per-token price (you pay for the machine instead)

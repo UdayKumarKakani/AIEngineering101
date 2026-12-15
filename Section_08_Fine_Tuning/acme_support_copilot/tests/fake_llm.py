@@ -30,5 +30,5 @@ class FakeLLM:
 
 
 def rate_limit_error():
-    request = httpx.Request("POST", "https://api.together.xyz/v1/chat/completions")
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
     return openai.RateLimitError("rate limited", response=httpx.Response(429, request=request), body=None)

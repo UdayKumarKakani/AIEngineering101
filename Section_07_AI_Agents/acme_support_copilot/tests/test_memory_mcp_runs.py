@@ -16,7 +16,7 @@ from tests.fake_llm import FakeLLM
 # ---- Memory ---------------------------------------------------------------------
 @pytest.fixture
 def fake(monkeypatch):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     return fake
@@ -116,13 +116,15 @@ def test_start_run_queues_a_job(client, monkeypatch):
     assert queued == [(94, "Where is A-1039?")]
 
 
-def test_run_503_when_redis_is_down(client, monkeypatch):
+@pytest.mark.parametrize("error", ["broker", "result store"])
+def test_run_503_when_redis_is_down(client, monkeypatch, error):
     from kombu.exceptions import OperationalError
 
     import worker
 
     def down(*args):
-        raise OperationalError("connection refused")
+        # Celery raises OperationalError when the broker is down, RuntimeError when the result store is
+        raise OperationalError("connection refused") if error == "broker" else RuntimeError("Retry limit exceeded")
 
     monkeypatch.setattr(worker.run_agent_task, "delay", down)
     assert client.post("/runs", json={"customer_id": 94, "message": "hello"}).status_code == 503

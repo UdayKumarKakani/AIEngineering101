@@ -30,7 +30,7 @@ def test_pdf_loader_gives_one_document_per_page():
 
 def test_scanned_pdf_is_skipped_without_ocr_and_read_with_it(monkeypatch):
     assert loaders.load_pdf(KB / "warranty_card_scanned.pdf", ocr=False) == []
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM(["The gasket is NOT covered by warranty."])
     monkeypatch.setattr(llm, "chat", fake.chat)
     docs = loaders.load_pdf(KB / "warranty_card_scanned.pdf", ocr=True)
@@ -143,7 +143,7 @@ def test_token_budget_and_deduplication():
 # ---- Grounded answers -----------------------------------------------------------
 @pytest.fixture
 def fake(monkeypatch):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)

@@ -12,7 +12,7 @@ class Ticket(BaseModel):
 
 @pytest.fixture
 def keys(monkeypatch):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
 
 
 def use(monkeypatch, replies):
@@ -22,7 +22,7 @@ def use(monkeypatch, replies):
 
 
 def test_resolve_alias_and_unknown():
-    assert llm.resolve("fast")["provider"] == "together"
+    assert llm.resolve("fast")["provider"] == "groq"
     with pytest.raises(ValueError):
         llm.resolve("gpt-99")
 
@@ -98,6 +98,7 @@ def test_claude_message_conversion():
 
 
 def test_hybrid_reasoning_flag_goes_in_extra_body():
-    params = llm._openai_params(llm.MODELS["fast"], {"temperature": 0})
+    together_hybrid = {"provider": "together", "model": "Qwen/Qwen3.5-9B", "reasoning": False}
+    params = llm._openai_params(together_hybrid, {"temperature": 0})
     assert params["extra_body"] == {"reasoning": {"enabled": False}}
     assert llm._openai_params(llm.MODELS["strong"], {})["reasoning_effort"] == "low"

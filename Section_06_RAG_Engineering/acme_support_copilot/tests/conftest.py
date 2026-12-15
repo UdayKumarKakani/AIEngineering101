@@ -74,7 +74,7 @@ def rag_env(monkeypatch, kb_collection):
 @pytest.fixture
 def fake(monkeypatch, rag_env):
     """/chat against the test index, with a scripted LLM (set fake.replies) and a dummy key."""
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)

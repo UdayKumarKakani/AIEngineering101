@@ -19,6 +19,7 @@ celery_app.conf.update(
     result_expires=24 * 3600,
     task_acks_late=True,  # a job is removed from the queue only after it finished (survives worker crashes)
     task_publish_retry_policy={"max_retries": 1},  # fail fast if Redis is down instead of hanging the API
+    result_backend_transport_options={"retry_policy": {"max_retries": 1}},  # same for the result store (else ~20 s)
 )
 
 

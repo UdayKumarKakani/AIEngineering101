@@ -7,7 +7,7 @@ from tests.fake_llm import FakeLLM, rate_limit_error
 
 @pytest.fixture
 def fake(monkeypatch, rag_env):
-    monkeypatch.setenv("TOGETHER_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
     fake = FakeLLM([])
     monkeypatch.setattr(llm, "chat", fake.chat)
     monkeypatch.setattr(llm, "stream_chat", fake.stream_chat)
@@ -50,7 +50,7 @@ def test_chat_503_when_models_fail(client, fake):
 def test_chat_503_without_any_key(client, fake, monkeypatch):
     from app.rag import settings
 
-    monkeypatch.delenv("TOGETHER_API_KEY")
+    monkeypatch.delenv("GROQ_API_KEY")
     monkeypatch.setattr(settings, "ANSWER_MODELS", ("fast", "strong"))  # cloud only: "local" needs no key
     assert client.post("/chat", json={"message": "Is shipping free?"}).status_code == 503
 

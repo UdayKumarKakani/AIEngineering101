@@ -14,7 +14,7 @@ router = APIRouter(prefix="/runs", tags=["background runs"])
 def start_run(body: RunRequest):
     try:
         job = worker.run_agent_task.delay(body.customer_id, body.message)
-    except OperationalError as e:
+    except (OperationalError, RuntimeError) as e:  # RuntimeError: Celery could not reach the Redis result store
         raise HTTPException(status_code=503, detail="Job queue unavailable: is Redis running?") from e
     return {"run_id": job.id, "status": "PENDING"}
 

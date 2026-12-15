@@ -1,11 +1,65 @@
-# Project: Acme Support Copilot
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project: Acme Support Copilot (Section 5 — smart inbox)
+Customer-support backend for Acme, a fictional Indian online store (prices in ₹), plus LLM features:
+ticket triage, attachment reading and streamed draft replies. Later course sections copy this project
+and extend it, so keep it self-contained.
+
 - Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite, pytest
-- Environment: the single venv at the repo root (`../../.venv`); packages come only from `../../requirements.txt`
-- Run tests: pytest -q        Lint: ruff check .       Format: ruff format .
-- Every new endpoint needs a Pydantic request/response model in app/schemas.py and a test in tests/
+- Environment: the single venv at the repo root (`../../.venv`); packages come only from `../../requirements.txt` — never `pip install` anything new without asking
+- `pyproject.toml` holds tool settings only (pytest `pythonpath = ["."]`, ruff line-length 120, rules E/F/I/B/UP)
+
+## Commands (run from this folder)
+```bash
+uvicorn app.main:app --reload     # first start creates acme.db from data/seed.json; docs at /docs
+pytest -q                         # 59 tests, offline (fake LLM), in-memory DB
+pytest -q tests/test_smart_inbox.py::test_triage_returns_validated_result   # single test
+ruff check .                      # lint      ruff format .   # format
+python ../smart_inbox.py          # live eval: 20 labelled tickets → eval/triage_results.csv + triage_report.md
+python ../smart_inbox.py --models local   # same, free via Ollama; --compare, --only reply --ticket 17
+```
+Before finishing: `ruff check .` and `pytest -q` must both pass. A PostToolUse hook in `.claude/settings.json`
+runs `ruff format` on every edited `.py` file.
+
+## Architecture
+- **DB**: `app/db.py` defines one engine on `acme.db`, `get_db()` and the `DbSession` annotated dependency.
+  `app/main.py`'s lifespan calls `seed.load_seed()`, which creates tables and loads `data/seed.json` only
+  if the customers table is empty — so delete `acme.db` to reset. There are no migrations.
+- **API**: one router per area in `app/api/` (customers, orders, tickets, smart_inbox), all included in `main.py`.
+  List endpoints use `pagination.paginate()` with `PageParam`/`PageSizeParam` and return `Page[T]`
+  (`{items,total,page,page_size}`, page_size ≤ 100). Static paths like `/orders/search` must be declared
+  before `/{order_id}`. Order status only moves forward (`ALLOWED_TRANSITIONS` in `orders.py`); closed tickets can't reopen.
+  Status/priority enums are duplicated as tuples in `models.py` and `Literal`s in `schemas.py` — keep them in sync.
+- **LLM layer** (`app/llm.py`): the only place that talks to providers. `MODELS` maps aliases
+  (`fast`, `strong`, `vision`, `local`, `claude`, …) to provider + model; `PRICES` drives cost in USD/INR.
+  Together/OpenAI/Groq/Ollama go through the OpenAI SDK; Claude through the Anthropic SDK
+  (`_to_anthropic` converts messages and images). Building blocks: `chat` → `chat_json` (validate against a
+  Pydantic model, feed the error back and retry) → `cascade_json` (try models in order, escalate on
+  `StructuredOutputError` or retryable provider errors); plus `chat_with_failover`, `stream_chat`, `image_message`.
+  Keys load from the repo-root `.env`; `is_available()` checks a key exists. Everything raises `LLMError` on total failure.
+  Settings sit above the imports on purpose (E402 is ignored for this file).
+- **Domain logic** (`app/triage.py`): the 27 Bitext `INTENTS` (kept identical so a fine-tuned classifier can
+  replace the LLM later), prompts, the `TriageResult`/`AttachmentInfo` output schemas, and routing
+  (`pick_models`: tickets over 2,000 chars skip `fast`). Functions return `Outcome` (result, model, tried, latency, cost).
+  Ticket text always goes in the user message, never the system prompt (a test enforces this).
+- **AI endpoints** (`app/api/smart_inbox.py`): map `LLMError` → 503. `/tickets/{id}/draft-reply` checks
+  `is_available()` *before* returning the `StreamingResponse`, because a status code can't change once streaming starts.
+
+## Tests
+- `tests/conftest.py`: the `client` fixture builds a fresh in-memory SQLite (StaticPool) per test, loads the seed,
+  and overrides `get_db`. The TestClient is not used as a context manager, so the real lifespan/`acme.db` never runs.
+  The `seed` fixture gives the raw seed.json for assertions.
+- LLM tests set a dummy `TOGETHER_API_KEY` and monkeypatch `llm.chat` / `llm.stream_chat` with `FakeLLM(replies)`
+  from `tests/fake_llm.py`; replies are strings or exceptions (e.g. `rate_limit_error()`), and `fake.calls` records requests.
+
+## Rules
+- Every new endpoint needs a Pydantic request/response model in app/schemas.py and a test in tests/ (see the `/add-endpoint` skill); add a test for every behaviour change
 - Routes take the database as `db: DbSession` (from app/db.py); list endpoints use `paginate()`
-- Seed data comes from data/seed.json — never edit it
+- Seed data comes from data/seed.json (generated by `scripts/generate_seed.py` with a fixed seed) — never edit it; later evaluations depend on identical data
 - Never read or print .env; never commit secrets
 - Keep changes small; explain the plan before editing more than 3 files
 - All LLM calls go through app/llm.py (model IDs live in its MODELS dict); never hard-code model names elsewhere
 - Tests must use tests/fake_llm.py — never call a real AI provider from tests
+- `AGENTS.md` and `.github/copilot-instructions.md` carry the same rules for other tools — update them together

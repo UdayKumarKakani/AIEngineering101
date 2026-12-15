@@ -15,3 +15,4 @@
 - Agent settings (models, budgets, refund limits) live in app/agent/settings.py; tools get `customer_id` from graph state, never from model arguments
 - Any tool that changes data must call interrupt() for human approval BEFORE its side effects, and must be idempotent
 - Agent tests use the `agent` fixture (tests/fake_chat_model.py) — never call a real model from tests
+- Streamlit UI in ui/ talks to the API only through ui/api_client.py — never imports app/, never opens acme.db, owns no RAG or agent logic
