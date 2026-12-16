@@ -16,8 +16,8 @@ AIEngineering01/
 ├── .env.example                  # key names only; copy to .env
 ├── ruff.toml                     # lint/format settings for all code
 ├── Section_01_Python_for_Engineers/  # python_basics/ (lessons + Student Management Tool), python_extra_practice/
-├── Section_02_Backend_Engineering/   # Days 1–6 — REST, FastAPI, Pydantic, middleware & DI, JWT auth, rate limiting & docs
-├── Section_03_Databases/             # Days 7–9 — SQL, SQLAlchemy, relationships & migrations, Notes API capstone
+├── Section_02_Backend_Engineering/   # Days 1–8 — REST, FastAPI, Pydantic, middleware & DI, JWT auth, rate limiting & docs, pytest, Git & GitHub
+├── Section_03_Databases_and_Deploy/   # Days 9–17 — SQL, SQLAlchemy, migrations, Redis, clean architecture, background jobs, Docker, CI/CD, deployment, Notes API capstone
 ├── Section_04_AI_Coding_Tools/   # v0 app — ai_coding_tools.ipynb, build_prompts.md, review_exercise/
 ├── Section_05_LLM_Engineering/   # v1 smart inbox — llm_engineering.ipynb, smart_inbox.py
 ├── Section_06_RAG_Engineering/   # v2 knowledge answers — rag_engineering.ipynb, knowledge_answers.py
@@ -32,7 +32,7 @@ AIEngineering01/
 |---|---|
 | 1 · Python for Engineers | Student Management Tool (`python_basics/21 - Project - Student Management Tool.ipynb`) |
 | 2 · Backend Engineering | a small FastAPI app per day (`main.py`), building up to the Section 3 capstone |
-| 3 · Databases | Notes API — JWT auth, notes CRUD, tags, rate limiting, SQLAlchemy 2.0 on SQLite |
+| 3 · Databases & Deploy | Notes API — JWT auth, notes CRUD, tags, rate limiting, SQLAlchemy 2.0 on SQLite, pytest suite, Docker image, CI |
 
 | Version | Section | What the project gains | Tests |
 |---|---|---|---|
@@ -89,6 +89,8 @@ Hugging Face models (Qwen3-0.6B, the embedding and re-ranking models) download o
 ### Extra tools by section
 | Section | Install |
 |---|---|
+| 2 | Git, a GitHub account |
+| 3 | Docker Desktop (Redis on Days 11, 13 and 15; Docker on Days 14–16), a Render account (Day 16) |
 | 4 | VS Code + GitHub Copilot, Claude Code, `jq` |
 | 7 | Node.js (MCP Inspector), Docker (Redis), optional Langfuse account |
 | 8 | Google account for Colab (T4 GPU); optional Weights & Biases and Hugging Face accounts |
@@ -118,7 +120,7 @@ For agents, use one marked as supporting function calling.
 |---|---|
 | Activate the environment | `source .venv/bin/activate` (Windows: `.venv\Scripts\Activate.ps1`) |
 | Run the project API | `cd Section_09_Deployment/acme_support_copilot && uvicorn app.main:app --reload` (any section's copy works the same way) |
-| Run a Section 2–3 app | `cd Section_03_Databases/Day_9_Capstone_Notes_API && uvicorn main:app --reload` |
+| Run a Section 2–3 app | `cd Section_03_Databases_and_Deploy/Day_17_Capstone_Notes_API && uvicorn main:app --reload` |
 | Build a knowledge-base index (Sections 6+) | `python -m app.rag.ingest` (inside the project folder) |
 | Run tests | `pytest -q` (inside the project folder) |
 | Lint / format | `ruff check .` / `ruff format .` |

@@ -1,0 +1,4 @@
+# Only what this app needs at runtime: the image installs exactly these.
+fastapi
+uvicorn[standard]
+sqlalchemy

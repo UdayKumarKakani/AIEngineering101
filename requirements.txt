@@ -39,6 +39,8 @@ slowapi                # rate limiting (Section 2)
 
 # ---- Code quality & testing --------------------------------------------------
 pytest
+pytest-cov             # test coverage (Section 2, Day 7)
+fakeredis              # in-memory Redis for tests and notebooks (Section 3)
 ruff
 
 # ---- LLM internals: tokens, embeddings, open models -------------------------

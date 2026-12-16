@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+*.db
+.env
+.git/
+.github/
+*.ipynb
+test_*.py
+conftest.py
+requirements-dev.txt

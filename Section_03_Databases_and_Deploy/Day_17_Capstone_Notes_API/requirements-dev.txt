@@ -1,0 +1,4 @@
+# Tools for tests (CI installs these; the Docker image doesn't)
+-r requirements.txt
+pytest
+pytest-cov

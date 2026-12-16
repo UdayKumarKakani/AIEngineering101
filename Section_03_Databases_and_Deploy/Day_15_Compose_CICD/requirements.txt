@@ -1,0 +1,5 @@
+# Runtime libraries (installed into the image)
+fastapi
+uvicorn[standard]
+redis
+celery

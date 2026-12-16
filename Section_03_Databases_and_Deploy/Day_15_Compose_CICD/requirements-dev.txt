@@ -1,0 +1,7 @@
+# Extra tools for tests and linting (CI installs these; the image doesn't)
+-r requirements.txt
+pytest
+pytest-cov
+httpx
+fakeredis
+ruff

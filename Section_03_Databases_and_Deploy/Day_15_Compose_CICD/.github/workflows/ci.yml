@@ -1,0 +1,51 @@
+# GitHub Actions: runs on every push and pull request.
+# GitHub only reads workflows from .github/workflows/ at the ROOT of a repository: copy this file there in your
+# own project (and drop the `working-directory` lines if the app is at the root).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Section_03_Databases_and_Deploy/Day_15_Compose_CICD
+    steps:
+      - uses: actions/checkout@v4                 # get the code
+
+      - uses: actions/setup-python@v5             # install Python
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check . && ruff format --check .
+
+      - name: Test
+        run: pytest -q --cov=. --cov-report=term-missing --cov-fail-under=80
+
+  docker:
+    needs: test                                   # only build the image if the tests passed
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Section_03_Databases_and_Deploy/Day_15_Compose_CICD
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t day15-api .
+
+      - name: Smoke test the whole stack
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 20); do curl -fs http://localhost:8000/health && break; sleep 2; done
+          curl -fs http://localhost:8000/visits
+          docker compose down

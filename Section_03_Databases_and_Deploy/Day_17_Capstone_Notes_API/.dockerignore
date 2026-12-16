@@ -1,0 +1,16 @@
+.venv/
+notesapi/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+*.db
+.env
+.git/
+.github/
+.claude/
+.vscode/
+tests/
+*.ipynb
+*.md
+requirements-dev.txt

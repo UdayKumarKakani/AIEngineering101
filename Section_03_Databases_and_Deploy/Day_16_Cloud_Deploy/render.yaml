@@ -1,0 +1,18 @@
+# Render Blueprint: Render reads this file from the ROOT of your repository (New → Blueprint).
+# Copy it to your project's root and adjust `dockerContext` / `dockerfilePath` (here: this folder in the course repo).
+services:
+  - type: web
+    name: notes-cloud
+    runtime: docker
+    plan: free
+    dockerContext: ./Section_03_Databases_and_Deploy/Day_16_Cloud_Deploy
+    dockerfilePath: ./Section_03_Databases_and_Deploy/Day_16_Cloud_Deploy/Dockerfile
+    healthCheckPath: /ready          # Render only switches traffic to a new deploy once this returns 200
+    autoDeploy: true                 # redeploy on every push to the branch
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      # The free plan has no persistent disk: the SQLite file resets on every deploy or restart.
+      # For data that must survive, use a paid plan with a disk mounted at /data.

@@ -1,0 +1,34 @@
+# docker compose up --build     start everything (Ctrl+C to stop)
+# docker compose up -d          in the background; docker compose logs -f api; docker compose down
+services:
+  api:
+    build: .                          # build the image from the Dockerfile in this folder
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379   # "redis" = the service name below; Compose gives each service a hostname
+    depends_on:
+      redis:
+        condition: service_healthy    # wait until Redis answers before starting the API
+
+  worker:
+    build: .                          # same image as the API...
+    command: celery -A worker worker --loglevel=info   # ...but a different start command
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7                    # an official image from Docker Hub; nothing to build
+    volumes:
+      - redis-data:/data              # keep the counter when the container is recreated
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis-data:
