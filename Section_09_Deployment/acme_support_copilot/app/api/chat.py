@@ -26,7 +26,7 @@ def chat(body: ChatRequest):
     try:
         result = rag.answer(body.message, history=history, audience="customer")
     except LLMError as e:
-        raise HTTPException(status_code=503, detail=f"AI answers unavailable: {e}") from e
+        raise HTTPException(status_code=503, detail=f"AI answers s: {e}") from e
     return {
         "answer": result.answer,
         "citations": result.citations,
